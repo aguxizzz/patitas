@@ -236,6 +236,8 @@
         <div class="form-group">
           <label for="sale-order">Cómo pedir</label>
           <input id="sale-order" name="how_to_order" maxlength="160" placeholder="Ej: Por WhatsApp al 3755 123456">
+          <!-- lib/render.js links 10-digit numbers only; "15" makes the area code ambiguous -->
+          <p class="field-hint">Los números se convierten en un link a WhatsApp. Escríbelos con característica y sin el 15.</p>
         </div>
 
         <div class="form-group">
