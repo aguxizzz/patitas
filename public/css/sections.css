@@ -1256,12 +1256,6 @@
   white-space: nowrap;
 }
 
-.donate-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 /* ---------- Footer ---------- */
 
 .footer {
@@ -1390,15 +1384,6 @@
   .faq,
   .contact {
     grid-template-columns: 1fr;
-  }
-
-  /* Buttons wrap under the text instead of squeezing into one row */
-  .donate {
-    flex-wrap: wrap;
-  }
-
-  .donate-text {
-    flex: 1 1 280px;
   }
 }
 
@@ -1579,15 +1564,6 @@
   .donate {
     margin-top: 3rem;
     padding: 1.5rem 1.25rem;
-  }
-
-  /* One full-width button per row: side by side, "Donar comida" broke into two lines */
-  .donate-actions {
-    width: 100%;
-  }
-
-  .donate-actions .btn {
-    flex: 1 1 100%;
   }
 
   /* A narrower column gap, so "Preguntas frecuentes" stays on one line */

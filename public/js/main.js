@@ -421,13 +421,6 @@ document.querySelectorAll('form[data-toast]').forEach((form) => {
   });
 });
 
-document.querySelectorAll('a[data-toast]').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    showToast(link.dataset.toast);
-  });
-});
-
 // Escape closes whichever modal is open
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && document.querySelector('.modal:target')) closeModal();
