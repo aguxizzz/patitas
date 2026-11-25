@@ -10,7 +10,7 @@ import { MAX_ATTEMPTS, clientIp, minutesLocked, recordAttempt, clearAttempts } f
 /** 429 with the wait in words for the form, and in seconds for anything reading Retry-After. */
 function tooMany(minutes) {
   const wait = minutes === 1 ? '1 minuto' : `${minutes} minutos`;
-  return json({ error: `Demasiados intentos. Prueba de nuevo en ${wait}` }, 429, { 'Retry-After': String(minutes * 60) });
+  return json({ error: `Demasiados intentos. Probá de nuevo en ${wait}` }, 429, { 'Retry-After': String(minutes * 60) });
 }
 
 export default {
@@ -24,7 +24,7 @@ export default {
       const body = await readJson(request);
       const username = String(body?.username ?? '').trim().toLowerCase();
       const password = String(body?.password ?? '');
-      if (!username || !password) return error('Completa usuario y contraseña');
+      if (!username || !password) return error('Completá usuario y contraseña');
 
       const ip = clientIp(request);
       const locked = await minutesLocked(ip);

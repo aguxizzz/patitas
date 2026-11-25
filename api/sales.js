@@ -9,7 +9,7 @@ import { deletePhoto } from '../lib/storage.js';
 
 export default {
   async fetch(request) {
-    if (!(await currentUser(request))) return error('Tienes que iniciar sesión', 401);
+    if (!(await currentUser(request))) return error('Tenés que iniciar sesión', 401);
 
     const id = Number(new URL(request.url).searchParams.get('id'));
     const method = request.method;

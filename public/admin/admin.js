@@ -24,7 +24,7 @@ async function api(path, { method = 'GET', body } = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && path !== '/api/session') showLogin();
-  if (!response.ok) throw new Error(data.error ?? 'Algo salió mal, prueba de nuevo');
+  if (!response.ok) throw new Error(data.error ?? 'Algo salió mal, probá de nuevo');
   return data;
 }
 
@@ -379,8 +379,8 @@ function saleBody(form) {
 function missingField(kind, form) {
   if (kind === 'animal') {
     if (!form.name.value.trim()) return ['Falta el nombre', form.name];
-    if (!form.species.value) return ['Elige si es perro o gato', form.species[0]];
-    if (!form.sex.value) return ['Elige hembra, macho o varios juntos', form.sex[0]];
+    if (!form.species.value) return ['Elegí si es perro o gato', form.species[0]];
+    if (!form.sex.value) return ['Elegí hembra, macho o varios juntos', form.sex[0]];
     if (form.age_amount.value === '') return ['Falta la edad', form.age_amount];
     return null;
   }
@@ -425,7 +425,7 @@ for (const [kind, { dialog, form, endpoint }] of Object.entries(forms)) {
     const button = event.currentTarget;
     if (!button.classList.contains('is-confirming')) {
       button.classList.add('is-confirming');
-      button.textContent = 'Toca otra vez para eliminar';
+      button.textContent = 'Tocá otra vez para eliminar';
       return;
     }
     button.disabled = true;
@@ -488,7 +488,7 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
     try {
       // A file the browser can't decode (HEIC on some Androids, a PDF picked by mistake) fails here
       const blob = await shrink(file).catch(() => {
-        throw new Error('No se pudo leer esa foto, prueba con otra');
+        throw new Error('No se pudo leer esa foto, probá con otra');
       });
       const response = await fetch(`/api/upload?folder=${input.dataset.photoInput}`, {
         method: 'POST',

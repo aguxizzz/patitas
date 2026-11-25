@@ -13,7 +13,7 @@ const TYPES = ['image/webp', 'image/jpeg'];
 export default {
   async fetch(request) {
     if (request.method !== 'POST') return error('Método no permitido', 405);
-    if (!(await currentUser(request))) return error('Tienes que iniciar sesión', 401);
+    if (!(await currentUser(request))) return error('Tenés que iniciar sesión', 401);
 
     const folder = new URL(request.url).searchParams.get('folder');
     if (!['animales', 'ventas'].includes(folder)) return error('Carpeta inválida');
@@ -29,7 +29,7 @@ export default {
       return json({ url: await savePhoto(folder, bytes, type) }, 201);
     } catch (cause) {
       console.error(cause);
-      return error('No se pudo guardar la foto, prueba de nuevo', 502);
+      return error('No se pudo guardar la foto, probá de nuevo', 502);
     }
   },
 };
