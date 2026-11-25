@@ -1,6 +1,6 @@
 /* Reusable pieces used across several sections: buttons, segmented filters, section
-   headings, forms, the custom dropdown, the theme toggle, the favorite button, modals,
-   favorites list and toast. */
+   headings, forms, the custom dropdown, the theme toggle, modals
+   and toast. */
 
 /* ---------- Buttons ---------- */
 
@@ -41,8 +41,7 @@
 }
 
 /* ---------- Chips ----------
-   Used as the species filter (a radio inside each label) and as the small
-   "Quitar" button that main.js renders in the favorites list. */
+   A radio inside each label, used as the species filter. */
 
 .chip {
   display: inline-flex;
@@ -304,48 +303,6 @@
   outline-offset: 2px;
 }
 
-/* ---------- Favorite button (checkbox inside a label, over each card photo) ---------- */
-
-.favorite {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  place-items: center;
-  /* 44px: the minimum comfortable touch target */
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  /* Always light, since it sits on a photo and not on the page background */
-  background: rgba(255, 255, 255, 0.92);
-  color: #1e1c18;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: color var(--transition), transform var(--transition);
-}
-
-.favorite:hover {
-  color: #b8640f;
-}
-
-.favorite:has(input:checked) {
-  color: #b8640f;
-}
-
-/* Filling the heart is the "saved" state; the outline alone means not saved */
-.favorite:has(input:checked) .icon {
-  fill: currentColor;
-}
-
-.favorite:active {
-  transform: scale(0.92);
-}
-
-.favorite:has(input:focus-visible) {
-  outline: 2px solid #b8640f;
-  outline-offset: 2px;
-}
-
 /* ---------- Modals ----------
    Each modal is hidden until its id is in the URL (#adopcion, #suscripcion...),
    so opening one is just a link and closing it is a link to a fragment that doesn't exist. */
@@ -411,42 +368,6 @@
   position: absolute;
   top: 1.25rem;
   right: 1.25rem;
-}
-
-/* ---------- Favorites list (inside the #favoritos modal, rendered by main.js) ---------- */
-
-.favorites-list {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.favorite-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.favorite-item img {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-}
-
-.favorite-item div {
-  flex: 1;
-}
-
-.favorite-item p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 
 /* ---------- Toast ---------- */

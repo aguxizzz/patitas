@@ -122,11 +122,6 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-secondary btn-favorites" href="#favoritos">
-          <svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg>
-          <span class="btn-favorites-label">Favoritos</span>
-          <span id="favorites-count" class="count">0</span>
-        </a>
         <!-- The checkbox holds the theme state; variables.css switches the palette when it's checked -->
         <input type="checkbox" id="theme-toggle" class="visually-hidden">
         <label for="theme-toggle" class="icon-btn theme-toggle" title="Cambiar tema">
@@ -492,7 +487,6 @@
             <li><a href="#donar">Hacer una donación</a></li>
             <li><a href="#ventas">Ventas solidarias</a></li>
             <li><a href="#contacto">Ser voluntario</a></li>
-            <li><a href="#favoritos">Mis favoritos</a></li>
           </ul>
         </div>
 
@@ -562,17 +556,6 @@
           <a class="btn btn-secondary" href="#cerrar">Cancelar</a>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- The list is filled by main.js from the favorites saved in localStorage -->
-  <div id="favoritos" class="modal" role="dialog" aria-modal="true" aria-labelledby="favoritos-title">
-    <a class="modal-backdrop" href="#cerrar" aria-label="Cerrar"></a>
-    <div class="modal-panel">
-      <a class="icon-btn modal-close" href="#cerrar" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></a>
-      <h3 id="favoritos-title">Mis favoritos</h3>
-      <p id="favorites-empty">Todavía no guardaste ninguna mascota. Toca el corazón en su foto para sumarla acá.</p>
-      <ul id="favorites-list" class="favorites-list"></ul>
     </div>
   </div>
 

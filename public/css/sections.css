@@ -98,11 +98,6 @@
   gap: 0.5rem;
 }
 
-.btn-favorites {
-  padding: 0.5rem 0.85rem;
-  font-size: 0.95rem;
-}
-
 /* Hamburger for phones; hidden until the 760px breakpoint. Swaps to an X while open */
 .menu-toggle {
   display: none;
@@ -115,20 +110,6 @@
 
 .is-menu-open .menu-toggle .icon-close {
   display: block;
-}
-
-/* Number of saved favorites, filled in by main.js */
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  padding-inline: 0.3rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: 0.8rem;
-  font-weight: 700;
 }
 
 /* ---------- Hero ----------
@@ -691,10 +672,6 @@
   content: '';
   position: absolute;
   inset: 0;
-}
-
-.animal-card .favorite {
-  z-index: 1;
 }
 
 .animal-card:hover .animal-cta {
@@ -1441,11 +1418,6 @@
 
   .menu-toggle {
     display: grid;
-  }
-
-  /* Only the heart and the count, to fit next to the logo */
-  .btn-favorites-label {
-    display: none;
   }
 
   /* Filters stack one per row: half-width age and sort didn't fit "Más recientes" in one line */

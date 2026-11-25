@@ -1,8 +1,7 @@
 // Interactive extras for the home page (templates/index.html, cards rendered by api/page.js): search, type/age filters, the custom age slider and sort
-// dropdown, favorites saved in localStorage, the saved theme and toast messages. Modals stay CSS-only (:target);
+// dropdown, the saved theme and toast messages. Modals stay CSS-only (:target);
 // this file only opens/closes them by changing the URL hash.
 
-const STORAGE_FAVORITES = 'patitas-favoritos';
 const STORAGE_THEME = 'patitas-tema';
 const TOAST_DURATION = 2500;
 // How long the age thumb takes to glide to the nearest whole year
@@ -50,10 +49,6 @@ function writeStorage(key, value) {
 function normalize(text) {
   // NFD splits "é" into "e" + an accent mark; the range below is those accent marks
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
-
-function petName(card) {
-  return card.querySelector('h3').textContent.trim();
 }
 
 function closeModal() {
@@ -342,63 +337,6 @@ setupDropdown(sortDropdown, (value) => {
 
 const adoptDropdown = setupDropdown(adoptRoot);
 
-// ---------- Favorites ----------
-
-// Only names still on the page: an animal adopted or removed from the panel since the last visit
-// would otherwise stay counted in the navbar badge with no card to show for it
-const favorites = new Set(readStorage(STORAGE_FAVORITES, []).filter((name) => cards.some((card) => petName(card) === name)));
-const favoritesList = document.getElementById('favorites-list');
-const favoritesEmpty = document.getElementById('favorites-empty');
-const favoritesCount = document.getElementById('favorites-count');
-
-function renderFavorites() {
-  favoritesCount.textContent = favorites.size;
-  favoritesEmpty.hidden = favorites.size > 0;
-
-  // Built from the cards themselves, so the list never drifts from what the page shows
-  favoritesList.innerHTML = cards
-    .filter((card) => favorites.has(petName(card)))
-    .map((card) => `
-      <li class="favorite-item">
-        <img src="${card.querySelector('img').src}" alt="">
-        <div>
-          <strong>${petName(card)}</strong>
-          <p>${card.querySelector('.animal-header p').textContent}</p>
-        </div>
-        <button class="chip" type="button" data-remove="${petName(card)}">Quitar</button>
-      </li>
-    `)
-    .join('');
-}
-
-function setFavorite(name, isFavorite) {
-  if (isFavorite) {
-    favorites.add(name);
-  } else {
-    favorites.delete(name);
-  }
-  writeStorage(STORAGE_FAVORITES, [...favorites]);
-
-  // Keep the heart on the card in sync when the change comes from the modal
-  const card = cards.find((item) => petName(item) === name);
-  card.querySelector('.favorite input').checked = isFavorite;
-
-  renderFavorites();
-  showToast(isFavorite ? `${name} se añadió a favoritos` : `${name} se quitó de favoritos`);
-}
-
-for (const card of cards) {
-  const checkbox = card.querySelector('.favorite input');
-  checkbox.checked = favorites.has(petName(card));
-  checkbox.addEventListener('change', () => setFavorite(petName(card), checkbox.checked));
-}
-
-// One listener on the list instead of one per button, since the buttons get re-rendered
-favoritesList.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-remove]');
-  if (button) setFavorite(button.dataset.remove, false);
-});
-
 // ---------- Adoption form ----------
 
 // "Quiero adoptarla" buttons leave the pet already chosen in the form
@@ -463,5 +401,4 @@ themeToggle.addEventListener('change', () => {
 
 // ---------- Initial render ----------
 
-renderFavorites();
 updateAge();
