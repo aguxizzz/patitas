@@ -49,3 +49,12 @@ create table if not exists sales (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+-- Login attempts per IP, for the cap in lib/login-limit.js. Rows older than a day get deleted
+-- on the next login, and a successful login clears that IP's rows.
+create table if not exists login_attempts (
+  id         serial primary key,
+  ip         text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists login_attempts_ip_idx on login_attempts (ip, created_at);
