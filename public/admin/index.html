@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   Patitas admin panel: where the group's owners log in to add, edit and mark animals as adopted,
-  and to publish fundraising sales. Static page; admin.js talks to /api/session, /api/animals,
-  /api/sales and /api/upload. Reuses the site's tokens and components, plus admin.css.
+  to publish fundraising sales and to set the group's WhatsApp. Static page; admin.js talks to
+  /api/session, /api/animals, /api/sales, /api/settings and /api/upload. Reuses the site's tokens and components, plus admin.css.
 -->
 <html lang="es">
 <head>
@@ -73,9 +73,10 @@
       <!-- Tabs plus the matching "Agregar" button: stacked on phones, one row from tablets up.
            The radio's value picks which list and which button show (admin.js) -->
       <div class="toolbar">
-        <div class="tabs" role="radiogroup" aria-label="Qué quieres ver">
+        <div class="tabs" role="radiogroup" aria-label="Qué querés ver">
           <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="animals" checked> Animales</label>
           <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="sales"> Ventas</label>
+          <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="settings"> Ajustes</label>
         </div>
         <button id="new-animal" class="btn btn-primary add-btn" type="button" data-new="animal">
           <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar animal
@@ -99,6 +100,24 @@
         <p class="list-hint">Las ventas con fecha se ocultan solas al día siguiente.</p>
         <ul id="sales-list" class="item-list"></ul>
         <p id="sales-empty" class="list-empty" hidden>No hay ventas cargadas. En el sitio se muestra un aviso para seguirlos en Instagram.</p>
+      </section>
+
+      <section id="settings-tab" aria-label="Ajustes" hidden>
+        <form id="settings-form" class="settings-card" novalidate>
+          <div class="form-group">
+            <label for="settings-whatsapp">WhatsApp del grupo</label>
+            <input id="settings-whatsapp" name="whatsapp" type="tel" inputmode="tel" maxlength="30" placeholder="Ej: 3755 620215">
+            <!-- Same rule as "Cómo pedir": 10 digits, so the area code is never ambiguous -->
+            <p class="field-hint">Las solicitudes de adopción y los mensajes de contacto llegan a este número. Escribilo con característica y sin el 15.</p>
+          </div>
+          <div class="form-group">
+            <label for="settings-mercadopago">Alias de Mercado Pago</label>
+            <input id="settings-mercadopago" name="mercadopago" type="text" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Ej: patitas.adelvalle">
+            <p class="field-hint">Aparece en "Cómo podés ayudar" para que la gente done. Si lo dejás vacío, la página dice que te escriban para pedirlo.</p>
+          </div>
+          <p class="form-message" role="alert" data-message hidden></p>
+          <button class="btn btn-primary" type="submit">Guardar</button>
+        </form>
       </section>
     </main>
   </div>

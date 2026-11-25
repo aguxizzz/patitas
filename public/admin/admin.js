@@ -1,5 +1,5 @@
 // Panel logic: login, the animal and sale lists, their add/edit forms, quick switches
-// (adopted / visible) and photo uploads. All data goes through the /api/* functions.
+// (adopted / visible), photo uploads and the settings tab. All data goes through the /api/* functions.
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -93,7 +93,7 @@ async function showPanel(user) {
   loginView.hidden = true;
   panelView.hidden = false;
   $('#greeting').textContent = `Hola, ${user.name}`;
-  await Promise.all([loadAnimals(), loadSales()]);
+  await Promise.all([loadAnimals(), loadSales(), loadSettings()]);
 }
 
 // Tabs: the checked radio decides which section and which "Agregar" button are visible
@@ -101,6 +101,8 @@ document.querySelectorAll('input[name="tab"]').forEach((radio) => {
   radio.addEventListener('change', () => {
     $('#animals-tab').hidden = $('#new-animal').hidden = radio.value !== 'animals';
     $('#sales-tab').hidden = $('#new-sale').hidden = radio.value !== 'sales';
+    // Settings has nothing to add, so neither "Agregar" button shows there
+    $('#settings-tab').hidden = radio.value !== 'settings';
   });
 });
 
@@ -209,6 +211,48 @@ async function loadSales() {
   ({ sales } = await api('/api/sales'));
   renderSales();
 }
+
+// ---------- Settings ----------
+
+const settingsForm = $('#settings-form');
+
+/** '5493755620215' back to '3755 620215', the way they'd write it on a flyer. */
+function localPhone(number) {
+  const digits = number.replace(/^549/, '');
+  return digits ? `${digits.slice(0, 4)} ${digits.slice(4)}` : '';
+}
+
+async function loadSettings() {
+  const { settings } = await api('/api/settings');
+  fillSettings(settings);
+}
+
+function fillSettings(settings) {
+  settingsForm.whatsapp.value = localPhone(settings.whatsapp);
+  settingsForm.mercadopago.value = settings.mercadopago;
+}
+
+settingsForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const message = $('[data-message]', settingsForm);
+  const button = settingsForm.querySelector('[type="submit"]');
+  message.hidden = true;
+  button.disabled = true;
+
+  try {
+    // Both fields go every time: the API treats a missing or empty one as erased
+    const body = { whatsapp: settingsForm.whatsapp.value, mercadopago: settingsForm.mercadopago.value };
+    const { settings } = await api('/api/settings', { method: 'PATCH', body });
+    fillSettings(settings);
+    // The one case worth spelling out: with no number, the site's forms fall back to Instagram
+    showToast(settings.whatsapp ? 'Ajustes guardados' : 'Guardado. Sin número, los formularios mandan a Instagram');
+  } catch (cause) {
+    message.textContent = cause.message;
+    message.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // Quick switches in the rows. The list re-renders after saving, which moves an animal
 // between "En adopción" and "Adoptados"

@@ -50,6 +50,15 @@ create table if not exists sales (
   updated_at  timestamptz not null default now()
 );
 
+-- Site-wide settings the owners change from the panel ("Ajustes"), one row per key.
+-- 'whatsapp': the number the adoption and contact forms send their message to.
+-- 'mercadopago': the alias shown in the "Doná" card; empty means "write to us for it"
+create table if not exists settings (
+  key        text primary key,
+  value      text not null default '',
+  updated_at timestamptz not null default now()
+);
+
 -- Login attempts per IP, for the cap in lib/login-limit.js. Rows older than a day get deleted
 -- on the next login, and a successful login clears that IP's rows.
 create table if not exists login_attempts (

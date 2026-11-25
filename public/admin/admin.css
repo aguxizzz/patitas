@@ -144,10 +144,10 @@ body {
   color: var(--muted);
 }
 
-/* Two-option segmented control, same idea as the species filter on the site */
+/* Segmented control (Animales / Ventas / Ajustes), same idea as the species filter on the site */
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: var(--radius);
@@ -188,7 +188,7 @@ body {
 
 @media (min-width: 700px) {
   .toolbar {
-    grid-template-columns: minmax(0, 340px) auto;
+    grid-template-columns: minmax(0, 420px) auto;
     justify-content: space-between;
     align-items: center;
   }
@@ -206,6 +206,15 @@ body {
 .list-title span {
   color: var(--muted);
   font-weight: 600;
+}
+
+/* The settings form: one card, as wide as a comfortable phone field */
+.settings-card {
+  max-width: 32rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .list-hint {
