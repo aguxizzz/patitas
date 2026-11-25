@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<!--
+  Patitas home page template (Patitas is an animal protection group, not a shelter). Not served as is:
+  api/page.js fills the "@animals"-style comment markers and the {{...}} values with data from the database.
+  Testimonials were left out on purpose (v1's quotes were invented).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Patitas, grupo de protección animal de Aristóbulo del Valle, Misiones. No somos un refugio, solo gente que ama y defiende a los animales.">
+  <meta name="theme-color" content="#ED9A48">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <title>Patitas - Aristóbulo del Valle | Grupo de protección animal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@100..125,700..800&family=Figtree:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+  <!-- Icon sprite: each <symbol> is drawn later with <svg class="icon"><use href="#i-..."></svg> -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <!-- Logo pieces (vector redraw of patitas_logo.jpg). Ink is currentColor so it follows the theme;
+         the paw stays dark because it always sits on the orange -->
+    <symbol id="logo-mark" viewBox="48 19.5 54 64.5"><path fill="currentColor" d="M56.24 65.26A26.6 26.6 0 1 1 93.86 65.26L79.12 80H70.98Z"/><path fill="#ED9A48" d="M59.03 62.47A22.65 22.65 0 1 1 91.07 62.47L75.05 78.48Z"/><ellipse fill="currentColor" cx="75" cy="79.5" rx="18.5" ry="4"/><g fill="#1E1C18"><ellipse cx="69.7" cy="38.1" rx="4.95" ry="6.6" transform="rotate(-8 69.7 38.1)"/><ellipse cx="80.3" cy="38.1" rx="4.95" ry="6.6" transform="rotate(8 80.3 38.1)"/><ellipse cx="61.8" cy="46.5" rx="4" ry="5" transform="rotate(-18 61.8 46.5)"/><ellipse cx="88.2" cy="46.5" rx="4" ry="5" transform="rotate(18 88.2 46.5)"/><path d="M75 45.5C80.3 45.5 85.2 50.5 85.2 55C85.2 58.6 83.6 61 80.6 61C78.5 61 77.2 58 75 58C72.8 58 71.5 61 69.4 61C66.4 61 64.8 58.6 64.8 55C64.8 50.5 69.7 45.5 75 45.5Z" transform="matrix(1.1 0 0 1 -7.5 0)"/></g></symbol>
+    <symbol id="logo-word" viewBox="17.5 90 117 23"><path fill="currentColor" fill-rule="evenodd" d="M18 90.6H29.74C33.51 90.6 36.25 93.34 36.25 97.45C36.25 101.56 33.51 104.3 29.74 104.3H25V112.1H18ZM25 95.3H27.2C28.41 95.3 29.4 96.29 29.4 97.5C29.4 98.71 28.41 99.7 27.2 99.7H25ZM41.88 90.6H49.42L55.55 112.1H49.6L48.32 107.6H42.98L41.7 112.1H35.75ZM45.65 98.24L46.89 102.6H44.41ZM54.6 90.6H70V95.7H65.3V112.1H59V95.7H54.6ZM72 90.6H78.3V112.1H72ZM80 90.6H95.5V95.7H90.8V112.1H84.4V95.7H80ZM100.78 90.6H108.32L114.45 112.1H108.5L107.22 107.6H101.88L100.6 112.1H94.65ZM104.55 98.24L105.79 102.6H103.31ZM133.25 96.85V97.22H127.28V97.09Q127.28 96.16 126.65 95.54Q126.01 94.92 124.71 94.92Q123.44 94.92 122.77 95.32Q122.09 95.73 122.09 96.32Q122.09 97.16 123.01 97.56Q123.93 97.97 125.98 98.4Q128.38 98.93 129.92 99.51Q131.46 100.08 132.62 101.39Q133.77 102.69 133.8 104.93Q133.8 108.73 131.42 110.56Q129.04 112.4 125.06 112.4Q120.41 112.4 117.83 110.72Q115.25 109.04 115.25 104.78H121.28Q121.28 106.4 122.06 106.94Q122.84 107.48 124.48 107.48Q125.69 107.48 126.49 107.2Q127.28 106.92 127.28 106.05Q127.28 105.28 126.4 104.89Q125.52 104.5 123.53 104.06Q121.11 103.5 119.52 102.9Q117.93 102.29 116.75 100.89Q115.57 99.49 115.57 97.09Q115.57 93.58 118.09 91.91Q120.62 90.25 124.48 90.25Q128.29 90.25 130.74 91.91Q133.19 93.58 133.25 96.85Z"/></symbol>
+    <symbol id="logo-full" viewBox="16 18 120 96"><path fill="currentColor" d="M56.24 65.26A26.6 26.6 0 1 1 93.86 65.26L79.12 80H70.98Z"/><path fill="#ED9A48" d="M59.03 62.47A22.65 22.65 0 1 1 91.07 62.47L75.05 78.48Z"/><ellipse fill="currentColor" cx="75" cy="79.5" rx="18.5" ry="4"/><g fill="#1E1C18"><ellipse cx="69.7" cy="38.1" rx="4.95" ry="6.6" transform="rotate(-8 69.7 38.1)"/><ellipse cx="80.3" cy="38.1" rx="4.95" ry="6.6" transform="rotate(8 80.3 38.1)"/><ellipse cx="61.8" cy="46.5" rx="4" ry="5" transform="rotate(-18 61.8 46.5)"/><ellipse cx="88.2" cy="46.5" rx="4" ry="5" transform="rotate(18 88.2 46.5)"/><path d="M75 45.5C80.3 45.5 85.2 50.5 85.2 55C85.2 58.6 83.6 61 80.6 61C78.5 61 77.2 58 75 58C72.8 58 71.5 61 69.4 61C66.4 61 64.8 58.6 64.8 55C64.8 50.5 69.7 45.5 75 45.5Z" transform="matrix(1.1 0 0 1 -7.5 0)"/></g><path fill="currentColor" fill-rule="evenodd" d="M18 90.6H29.74C33.51 90.6 36.25 93.34 36.25 97.45C36.25 101.56 33.51 104.3 29.74 104.3H25V112.1H18ZM25 95.3H27.2C28.41 95.3 29.4 96.29 29.4 97.5C29.4 98.71 28.41 99.7 27.2 99.7H25ZM41.88 90.6H49.42L55.55 112.1H49.6L48.32 107.6H42.98L41.7 112.1H35.75ZM45.65 98.24L46.89 102.6H44.41ZM54.6 90.6H70V95.7H65.3V112.1H59V95.7H54.6ZM72 90.6H78.3V112.1H72ZM80 90.6H95.5V95.7H90.8V112.1H84.4V95.7H80ZM100.78 90.6H108.32L114.45 112.1H108.5L107.22 107.6H101.88L100.6 112.1H94.65ZM104.55 98.24L105.79 102.6H103.31ZM133.25 96.85V97.22H127.28V97.09Q127.28 96.16 126.65 95.54Q126.01 94.92 124.71 94.92Q123.44 94.92 122.77 95.32Q122.09 95.73 122.09 96.32Q122.09 97.16 123.01 97.56Q123.93 97.97 125.98 98.4Q128.38 98.93 129.92 99.51Q131.46 100.08 132.62 101.39Q133.77 102.69 133.8 104.93Q133.8 108.73 131.42 110.56Q129.04 112.4 125.06 112.4Q120.41 112.4 117.83 110.72Q115.25 109.04 115.25 104.78H121.28Q121.28 106.4 122.06 106.94Q122.84 107.48 124.48 107.48Q125.69 107.48 126.49 107.2Q127.28 106.92 127.28 106.05Q127.28 105.28 126.4 104.89Q125.52 104.5 123.53 104.06Q121.11 103.5 119.52 102.9Q117.93 102.29 116.75 100.89Q115.57 99.49 115.57 97.09Q115.57 93.58 118.09 91.91Q120.62 90.25 124.48 90.25Q128.29 90.25 130.74 91.91Q133.19 93.58 133.25 96.85Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </symbol>
+    <symbol id="i-stethoscope" viewBox="0 0 24 24">
+      <path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" />
+      <path d="M8 15a6 6 0 0 0 12 0v-3" />
+      <circle cx="20" cy="10" r="2" />
+    </symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M6 4.6a10 10 0 0 1 0 14.8M18 4.6a10 10 0 0 0 0 14.8" />
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-10 6L2 7" />
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24">
+      <path d="M3 11h18a9 9 0 0 1-18 0Z" />
+      <path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z" />
+    </symbol>
+  </svg>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <!-- Navbar uses the pin and the wordmark side by side; the stacked logo is too short for the bar -->
+      <a class="logo" href="#inicio" aria-label="Patitas, inicio">
+        <svg class="logo-mark" aria-hidden="true"><use href="#logo-mark" /></svg>
+        <svg class="logo-word" aria-hidden="true"><use href="#logo-word" /></svg>
+      </a>
+
+      <nav class="nav" aria-label="Menú principal">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="#adoptables">Adopciones</a></li>
+          <li><a href="#servicios">Servicios</a></li>
+          <li><a href="#proceso">Cómo adoptar</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-favorites" href="#favoritos">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg>
+          <span class="btn-favorites-label">Favoritos</span>
+          <span id="favorites-count" class="count">0</span>
+        </a>
+        <!-- The checkbox holds the theme state; variables.css switches the palette when it's checked -->
+        <input type="checkbox" id="theme-toggle" class="visually-hidden">
+        <label for="theme-toggle" class="icon-btn theme-toggle" title="Cambiar tema">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          <span class="visually-hidden">Activar modo oscuro</span>
+        </label>
+        <!-- Only shown on phones, where the links collapse into a panel; main.js opens it -->
+        <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu" /></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-x" /></svg>
+          <span class="visually-hidden">Abrir menú</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="container hero-stage">
+        <!-- One heading in two lines, same style; each line is a block so the break never moves -->
+        <h1 class="hero-title">
+          <span>Uniendo</span>
+          <span>familias</span>
+        </h1>
+
+        <!-- Cutout of WA0012 (background removed with rembg); the photo ends at the paws,
+             so it sits on the bottom edge of the hero as if standing on the next section -->
+        <img class="hero-pet" src="img/hero-cachorro.webp" width="564" height="944" alt="Cachorro negro y marrón rescatado por Patitas mirando a cámara">
+
+        <!-- One main action; "colaborar" goes as a text link so the two don't compete -->
+        <div class="hero-cta">
+          <p class="hero-lead">Perros y gatos rescatados, vacunados y socializados, esperando un hogar.</p>
+          <div class="hero-actions">
+            <a class="hero-btn" href="#adoptables">
+              Quiero adoptar
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="hero-link" href="#contacto">Quiero colaborar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="adoptables" class="section section-alt" aria-labelledby="adoptables-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="adoptables-title">Ellos te están esperando</h2>
+          <p>Todos llegan vacunados, desparasitados y con un primer control veterinario. Busca por nombre o carácter, o filtra por especie y edad.</p>
+        </div>
+
+        <!-- Search, filters and sorting happen in js/main.js; the radio values match each card's data-type -->
+        <fieldset class="filters">
+          <legend class="visually-hidden">Buscar, filtrar y ordenar mascotas</legend>
+
+          <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+            <span class="visually-hidden">Buscar mascotas</span>
+            <input id="search" class="field" type="search" placeholder="Nombre, raza o carácter" autocomplete="off">
+          </label>
+
+          <div class="chip-list">
+            <label class="chip"><input class="visually-hidden" type="radio" name="tipo" value="todas" checked> Todas</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="tipo" value="perro"> Perros</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="tipo" value="gato"> Gatos</label>
+          </div>
+
+          <!-- step="0.01" lets the thumb glide while dragging; main.js rounds the value for the
+               filter and snaps the thumb to the nearest whole year on release. The max is the
+               oldest animal's age (at least 5), set by api/page.js -->
+          <div class="range">
+            <label for="age"><span>Edad hasta</span> <output id="age-value" for="age">{{age-max}} años</output></label>
+            <input id="age" type="range" min="1" max="{{age-max}}" step="0.01" value="{{age-max}}" aria-valuetext="Hasta {{age-max}} años">
+          </div>
+
+          <!-- Custom dropdown (a native <select> list can't be styled or animated). setupDropdown()
+               in main.js runs it; picking an option re-sorts the grid. -->
+          <div id="sort" class="dropdown">
+            <span id="sort-label" class="visually-hidden">Ordenar por</span>
+            <button class="field dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sort-label sort-current">
+              <span id="sort-current" class="dropdown-current">Más recientes</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </button>
+            <ul class="dropdown-menu" role="listbox" aria-labelledby="sort-label" tabindex="-1">
+              <li id="sort-recientes" role="option" data-value="recientes" aria-selected="true">
+                Más recientes <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+              </li>
+              <li id="sort-edad-asc" role="option" data-value="edad-asc" aria-selected="false">
+                Edad: menor a mayor <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+              </li>
+              <li id="sort-edad-desc" role="option" data-value="edad-desc" aria-selected="false">
+                Edad: mayor a menor <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+              </li>
+            </ul>
+          </div>
+        </fieldset>
+
+        <!-- How many cards the filters leave, and a way back to all of them. main.js keeps the count
+             in sync and only shows the button while some filter is active -->
+        <div class="results-bar">
+          <p id="results-count" class="results-count" aria-live="polite">{{animals-count}}</p>
+          <button id="clear-filters" class="link-button" type="button" hidden>Limpiar filtros</button>
+        </div>
+
+        <!-- Filled by api/page.js from the database, newest first (the "Más recientes" order).
+             data-type and data-age feed the filters; data-age is in whole years, puppies count as 1 -->
+        <div id="animals" class="animals-grid"><!-- @animals -->
+        </div>
+
+        <div id="no-results" class="no-results" hidden>
+          <strong>Sin resultados</strong>
+          <p>No encontramos mascotas con esos criterios. Prueba con otra búsqueda, edad o especie.</p>
+          <button class="btn btn-secondary" type="button" data-clear-filters>Ver todas las mascotas</button>
+        </div>
+
+        <!-- Animals marked "adoptado" in the panel, most recent first (api/page.js shows up to 12).
+             Hidden until there's at least one -->
+        <div class="adopted" {{adopted-hidden}}>
+          <h3 class="adopted-title">Ya encontraron casa</h3>
+          <ul class="adopted-list"><!-- @adopted -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="ventas" class="section" aria-labelledby="ventas-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="ventas-title">Ventas solidarias</h2>
+          <!-- Where the money goes is a guess; confirm with the group -->
+          <p>Pizzas, pastelitos, rifas: lo que juntamos con cada venta va a comida, vacunas y castraciones.</p>
+        </div>
+
+        <!-- Sales loaded from the panel; past ones drop off by date (api/page.js) -->
+        <div class="sales-grid" {{sales-hidden}}><!-- @sales -->
+        </div>
+
+        <div class="sales-empty" {{sales-empty-hidden}}>
+          <p>Ahora no hay ninguna venta en marcha. Las anunciamos primero en Instagram.</p>
+          <a class="link-arrow" href="https://www.instagram.com/patitasadelvalle/" target="_blank" rel="noopener">
+            Seguir a Patitas en Instagram
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section id="servicios" class="section section-alt" aria-labelledby="servicios-title">
+      <div class="container services">
+        <div class="section-title">
+          <h2 id="servicios-title">Cuidamos cada paso</h2>
+          <p>Desde la salud hasta la adaptación en casa, acompañamos a cada animal y a cada familia para que la adopción funcione desde el primer día.</p>
+          <a class="link-arrow" href="#proceso">
+            Ver cómo adoptar
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+
+        <!-- v1 had three cards with emojis; here they're rows in one panel with line icons -->
+        <ul class="services-list">
+          <li class="service">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope" /></svg></span>
+            <div>
+              <h3>Cuidado médico completo</h3>
+              <p>Consultas, vacunación y seguimiento sanitario para que cada animal llegue sano a su nuevo hogar.</p>
+            </div>
+          </li>
+          <li class="service">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-ball" /></svg></span>
+            <div>
+              <h3>Socialización y juego</h3>
+              <p>Actividades tranquilas con personas y otros animales, que los ayudan a confiar y adaptarse más rápido.</p>
+            </div>
+          </li>
+          <li class="service">
+            <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg></span>
+            <div>
+              <h3>Asesoría para adoptantes</h3>
+              <p>Te damos consejos prácticos según tu familia, tu casa y tu rutina, para que elijas con tranquilidad.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section id="proceso" class="section" aria-labelledby="proceso-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="proceso-title">Adoptar, paso a paso</h2>
+          <p>Un proceso claro y cuidadoso, pensado para que el encuentro salga bien para los dos.</p>
+        </div>
+
+        <!-- Same four steps as v1. An <ol> because the order matters; the numbers are drawn by
+             CSS counters (see .steps), and the line joining them is each step's ::after -->
+        <ol class="steps">
+          <li class="step">
+            <h3>Conoce a los animales</h3>
+            <p>Lee la historia de cada uno y elige al que mejor encaje con tu casa y tu rutina.</p>
+          </li>
+          <li class="step">
+            <h3>Completa la solicitud</h3>
+            <p>Un formulario corto con tus datos y por qué quieres adoptar. Lo abres desde la tarjeta de cada animal.</p>
+          </li>
+          <li class="step">
+            <h3>Charlamos contigo</h3>
+            <p>Una entrevista tranquila para conocerte, resolver dudas y ver que sea una buena combinación.</p>
+          </li>
+          <li class="step">
+            <h3>Te acompañamos en casa</h3>
+            <p>Seguimos en contacto los primeros días para que la adaptación sea suave para todos.</p>
+          </li>
+        </ol>
+
+        <a class="btn btn-primary steps-cta" href="#adoptables">
+          Ver animales en adopción
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+      </div>
+    </section>
+
+    <section id="preguntas" class="section section-alt" aria-labelledby="preguntas-title">
+      <div class="container faq">
+        <div class="section-title">
+          <h2 id="preguntas-title">Lo que más nos preguntan</h2>
+          <p>Si tu duda no está acá, escríbenos y te respondemos.</p>
+          <a class="link-arrow" href="#contacto">
+            Ir a contacto
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+
+        <!-- Native <details> accordion: opens and closes without JS. Sharing name="faq" makes
+             browsers that support it close the open one when another opens -->
+        <div class="faq-list">
+          <details class="faq-item" name="faq" open>
+            <summary>
+              ¿Necesito experiencia para adoptar?
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <p>No. Te orientamos antes y después de la adopción para que el vínculo con tu mascota arranque bien desde el principio.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>
+              ¿Cómo sé qué animal es el ideal para mí?
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <p>Te ayudamos a pensarlo según tu estilo de vida, el espacio que tienes y el tiempo que le puedes dedicar.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>
+              ¿Cuánto cuesta adoptar?
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <!-- Wording kept from v1; the amount isn't confirmed by the group yet -->
+            <p>Solo pedimos una contribución simbólica, que cubre parte del cuidado veterinario y la esterilización.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- v1 had separate "nosotros" and "contacto" sections; here the about text opens the contact
+         section, since both answer "who are you and how do I reach you" -->
+    <section id="contacto" class="section" aria-labelledby="contacto-title">
+      <div class="container">
+        <div class="contact">
+          <div class="contact-info">
+            <div class="section-title">
+              <h2 id="contacto-title">No somos un refugio, solo gente que ama a los animales</h2>
+              <p>Somos un grupo de protección animal de Aristóbulo del Valle. Rescatamos, cuidamos y buscamos familia para perros y gatos, y defendemos a los que están en la calle. Preferimos ir despacio y que cada adopción sea para siempre.</p>
+            </div>
+
+            <!-- Not a shelter, so no street address or visiting hours: the group is reached
+                 through its social profiles. Phones live in the donations block below -->
+            <ul class="contact-list">
+              <li>
+                <span class="contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg></span>
+                <div>
+                  <strong>Dónde estamos</strong>
+                  <span>Aristóbulo del Valle, Misiones</span>
+                </div>
+              </li>
+              <li>
+                <span class="contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg></span>
+                <div>
+                  <strong>Instagram</strong>
+                  <a href="https://www.instagram.com/patitasadelvalle/" target="_blank" rel="noopener">@patitasadelvalle</a>
+                </div>
+              </li>
+              <li>
+                <span class="contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-facebook" /></svg></span>
+                <div>
+                  <strong>Facebook</strong>
+                  <a href="https://www.facebook.com/patitasadelvalle" target="_blank" rel="noopener">patitasadelvalle</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- No backend: main.js cancels the submit and shows data-toast, same as the adoption form -->
+          <form class="contact-form" action="#gracias" data-toast="Mensaje enviado. Gracias por escribirnos.">
+            <h3>Escríbenos</h3>
+            <p>Preguntas por un animal, ganas de ser voluntario o lo que sea: te respondemos en uno o dos días.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contacto-nombre">Nombre *</label>
+                <input id="contacto-nombre" name="nombre" type="text" required minlength="2" placeholder="Tu nombre" autocomplete="name">
+              </div>
+              <div class="form-group">
+                <label for="contacto-email">Email *</label>
+                <input id="contacto-email" name="email" type="email" required placeholder="ejemplo@mail.com" autocomplete="email">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contacto-mensaje">Mensaje *</label>
+              <textarea id="contacto-mensaje" name="mensaje" required minlength="10" placeholder="Cuéntanos en qué te podemos ayudar"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Enviar mensaje</button>
+          </form>
+        </div>
+
+        <!-- Donations: same two buttons as v1. They don't charge anything, main.js only shows the toast -->
+        <div id="donar" class="donate">
+          <div class="donate-text">
+            <h3>Ayúdanos a cuidarlos</h3>
+            <p>Con tu donación compramos alimento, vacunas y tratamientos para cada animal rescatado.</p>
+            <!-- These two numbers are the ones printed on every fundraising flyer; they
+                 aren't published anywhere else, so they only appear next to donations -->
+            <p class="donate-phones">Ventas solidarias: <a href="tel:+5493764140401">376 414-0401</a> · <a href="tel:+5493755620215">3755-620215</a></p>
+          </div>
+          <div class="donate-actions">
+            <a class="btn btn-primary" href="#gracias" data-toast="¡Gracias por donar comida!">
+              <svg class="icon" aria-hidden="true"><use href="#i-bowl" /></svg>
+              Donar comida
+            </a>
+            <a class="btn btn-secondary" href="#gracias" data-toast="¡Gracias por donar salud!">
+              <svg class="icon" aria-hidden="true"><use href="#i-stethoscope" /></svg>
+              Donar salud
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <!-- Footer shows the logo as it was drawn: pin on top, wordmark below -->
+          <a class="logo-full" href="#inicio" aria-label="Patitas, inicio">
+            <svg aria-hidden="true"><use href="#logo-full" /></svg>
+          </a>
+          <p>Grupo de protección animal de Aristóbulo del Valle. No somos un refugio, solo gente que ama y defiende a los animales.</p>
+          <!-- No WhatsApp button: there's no confirmed WhatsApp for the group -->
+          <div class="social-links">
+            <a class="icon-btn" href="https://www.instagram.com/patitasadelvalle/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="#i-instagram" /></svg></a>
+            <a class="icon-btn" href="https://www.facebook.com/patitasadelvalle" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook" /></svg></a>
+          </div>
+        </div>
+
+        <nav aria-label="Secciones">
+          <h3>Secciones</h3>
+          <ul class="footer-links">
+            <li><a href="#adoptables">Adopciones</a></li>
+            <li><a href="#servicios">Servicios</a></li>
+            <li><a href="#proceso">Cómo adoptar</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h3>Colabora</h3>
+          <ul class="footer-links">
+            <li><a href="#donar">Hacer una donación</a></li>
+            <li><a href="#ventas">Ventas solidarias</a></li>
+            <li><a href="#contacto">Ser voluntario</a></li>
+            <li><a href="#favoritos">Mis favoritos</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contacto</h3>
+          <ul class="footer-links">
+            <li>Aristóbulo del Valle, Misiones</li>
+            <li><a href="https://www.instagram.com/patitasadelvalle/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.facebook.com/patitasadelvalle" target="_blank" rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom row: copyright left, a quiet way into the owners' panel right -->
+      <div class="footer-bottom">
+        <p>© 2026 Patitas. Hecho con cariño para cada animal que espera una casa.</p>
+        <a class="footer-admin" href="/admin/">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>
+          Administración
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals open when their id is in the URL (CSS :target); "#cerrar" matches nothing, so it closes them -->
+  <div id="adopcion" class="modal" role="dialog" aria-modal="true" aria-labelledby="adopcion-title">
+    <a class="modal-backdrop" href="#cerrar" aria-label="Cerrar"></a>
+    <div class="modal-panel">
+      <a class="icon-btn modal-close" href="#cerrar" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></a>
+      <h3 id="adopcion-title">Solicitud de adopción</h3>
+      <p>Cuéntanos a quién quieres adoptar y por qué. Te escribimos para coordinar una entrevista.</p>
+      <!-- No backend: main.js cancels the submit and shows data-toast instead -->
+      <form action="#gracias" data-toast="Solicitud enviada. Te contactaremos pronto.">
+        <div class="form-group">
+          <label id="adopcion-mascota-label" for="adopcion-mascota">Mascota *</label>
+          <!-- Same custom dropdown as the sort one. main.js preselects the card's data-adopt
+               when coming from "Quiero adoptarla"; the hidden input is what the form validates -->
+          <div class="dropdown">
+            <button id="adopcion-mascota" class="field dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="adopcion-mascota-label adopcion-mascota-current">
+              <span id="adopcion-mascota-current" class="dropdown-current">Elige una mascota</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </button>
+            <ul class="dropdown-menu" role="listbox" aria-labelledby="adopcion-mascota-label" tabindex="-1"><!-- @adopt-options -->
+            </ul>
+            <input class="dropdown-input visually-hidden" name="mascota" required tabindex="-1" aria-hidden="true">
+          </div>
+          <p class="field-error" hidden>Elige a qué mascota quieres adoptar.</p>
+        </div>
+        <div class="form-group">
+          <label for="adopcion-nombre">Nombre *</label>
+          <input id="adopcion-nombre" name="nombre" type="text" required minlength="2" placeholder="Tu nombre" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="adopcion-email">Email *</label>
+          <input id="adopcion-email" name="email" type="email" required placeholder="ejemplo@mail.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="adopcion-telefono">Teléfono (opcional)</label>
+          <input id="adopcion-telefono" name="telefono" type="tel" placeholder="+54 9 3755 ..." autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="adopcion-motivo">¿Por qué quieres adoptar? *</label>
+          <textarea id="adopcion-motivo" name="motivo" required minlength="10" placeholder="Cuéntanos tu motivación"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Enviar solicitud</button>
+          <a class="btn btn-secondary" href="#cerrar">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- The list is filled by main.js from the favorites saved in localStorage -->
+  <div id="favoritos" class="modal" role="dialog" aria-modal="true" aria-labelledby="favoritos-title">
+    <a class="modal-backdrop" href="#cerrar" aria-label="Cerrar"></a>
+    <div class="modal-panel">
+      <a class="icon-btn modal-close" href="#cerrar" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></a>
+      <h3 id="favoritos-title">Mis favoritos</h3>
+      <p id="favorites-empty">Todavía no guardaste ninguna mascota. Toca el corazón en su foto para sumarla acá.</p>
+      <ul id="favorites-list" class="favorites-list"></ul>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

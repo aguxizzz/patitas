@@ -1,0 +1,509 @@
+/* Panel-only layout: login card, top bar, tabs, the item lists and the full-height form sheets.
+   Colors, buttons, chips and fields come from the site's variables.css and components.css. */
+
+/* The panel toggles whole views with the hidden attribute; several of them set display themselves */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--bg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- Login ---------- */
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem 1.25rem;
+}
+
+.login-card {
+  width: min(100%, 380px);
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.login-logo {
+  display: block;
+  width: 44px;
+  height: 53px;
+  margin-bottom: 1rem;
+  color: var(--heading);
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.login-card > p {
+  margin: 0.35rem 0 1.5rem;
+  color: var(--muted);
+}
+
+/* Error or info line inside a form */
+.form-message {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #a8271b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- Top bar ---------- */
+
+.admin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Same 640px column as the content, so the bar's edges line up with the lists */
+.admin-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: min(640px, 100% - 2.5rem);
+  height: 60px;
+  margin-inline: auto;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+  color: var(--heading);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.admin-brand svg {
+  width: 24px;
+  height: 29px;
+}
+
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-link:hover {
+  color: var(--accent-text);
+}
+
+.admin-link .icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------- Content ---------- */
+
+/* One narrow column: the panel is mostly used on a phone, and on a computer long rows
+   would put the switch far from the name it belongs to */
+.admin-main {
+  width: min(640px, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-block: 1.5rem 4rem;
+}
+
+.greeting {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+/* Two-option segmented control, same idea as the species filter on the site */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.25rem;
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+}
+
+.tab {
+  padding: 0.6rem;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tab:has(input:checked) {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--heading);
+}
+
+.tab:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.add-btn {
+  margin-bottom: 2rem;
+  padding-block: 0.9rem;
+}
+
+.list-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.list-title span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.list-hint {
+  margin: -0.4rem 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.list-empty {
+  margin: 0 0 2rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Item rows ---------- */
+
+.item-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.85rem 0.6rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.item-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  object-fit: cover;
+}
+
+/* Hidden sales look switched off, so the list shows at a glance what's live */
+.item.is-off .item-photo,
+.item.is-off .item-text {
+  opacity: 0.55;
+}
+
+/* min-width: 0 lets long names ellipsize instead of pushing the buttons out */
+.item-text {
+  min-width: 0;
+}
+
+.item-text strong {
+  display: block;
+  overflow: hidden;
+  color: var(--heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-text span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.item-edit {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* On-off switch drawn on a checkbox; the label text under it says what it turns on */
+.switch {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition);
+}
+
+.switch input:checked {
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  transform: translateX(18px);
+}
+
+.switch input:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* ---------- Form sheets ----------
+   Native <dialog>: full screen on phones, a centered panel on bigger screens. Header and footer
+   stay put while the fields scroll, so "Guardar" is always in reach of the thumb. */
+
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  /* Only .sheet-body scrolls; the dialog's own scroll added a second set of scrollbars */
+  overflow: hidden;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: var(--overlay);
+}
+
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sheet-header,
+.sheet-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--surface);
+}
+
+.sheet-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+.sheet-footer {
+  border-top: 1px solid var(--border);
+  /* Keeps the buttons above the iPhone home bar */
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}
+
+.sheet-footer [data-delete] {
+  margin-left: auto;
+}
+
+@media (min-width: 700px) {
+  .sheet {
+    width: min(560px, 100% - 3rem);
+    height: auto;
+    max-height: min(860px, 100% - 3rem);
+    margin: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sheet-form {
+    max-height: min(860px, 100dvh - 3rem);
+  }
+}
+
+/* Fieldsets reuse .form-group spacing; the browser's border and legend padding go */
+fieldset.form-group {
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.form-group legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Bigger tap targets than the site's filter chips */
+.chip-row .chip {
+  padding: 0.6rem 1rem;
+}
+
+.age-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent-text);
+}
+
+/* ----- Photo picker ----- */
+
+.photo-field {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Same 5:4 frame as the cards on the site, so they see how the photo will be cropped */
+.photo-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.photo-pick {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.photo-pick:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.photo-pick.is-busy {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.btn-danger {
+  background: none;
+  color: #b3261e;
+  border-color: transparent;
+}
+
+.btn-danger:hover {
+  background: #fdecea;
+}
+
+/* Second step of the delete: solid red so the confirmation can't be missed */
+.btn-danger.is-confirming {
+  background: #b3261e;
+  color: #fff;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}

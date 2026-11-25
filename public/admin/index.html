@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!--
+  Patitas admin panel: where the group's owners log in to add, edit and mark animals as adopted,
+  and to publish fundraising sales. Static page; admin.js talks to /api/session, /api/animals,
+  /api/sales and /api/upload. Reuses the site's tokens and components, plus admin.css.
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Keeps the panel out of search results -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ED9A48">
+  <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+  <title>Panel | Patitas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..800&family=Figtree:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <!-- Same pin as the site's logo (templates/index.html), ink in currentColor -->
+    <symbol id="logo-mark" viewBox="48 19.5 54 64.5"><path fill="currentColor" d="M56.24 65.26A26.6 26.6 0 1 1 93.86 65.26L79.12 80H70.98Z"/><path fill="#ED9A48" d="M59.03 62.47A22.65 22.65 0 1 1 91.07 62.47L75.05 78.48Z"/><ellipse fill="currentColor" cx="75" cy="79.5" rx="18.5" ry="4"/><g fill="#1E1C18"><ellipse cx="69.7" cy="38.1" rx="4.95" ry="6.6" transform="rotate(-8 69.7 38.1)"/><ellipse cx="80.3" cy="38.1" rx="4.95" ry="6.6" transform="rotate(8 80.3 38.1)"/><ellipse cx="61.8" cy="46.5" rx="4" ry="5" transform="rotate(-18 61.8 46.5)"/><ellipse cx="88.2" cy="46.5" rx="4" ry="5" transform="rotate(18 88.2 46.5)"/><path d="M75 45.5C80.3 45.5 85.2 50.5 85.2 55C85.2 58.6 83.6 61 80.6 61C78.5 61 77.2 58 75 58C72.8 58 71.5 61 69.4 61C66.4 61 64.8 58.6 64.8 55C64.8 50.5 69.7 45.5 75 45.5Z" transform="matrix(1.1 0 0 1 -7.5 0)"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" /><circle cx="12" cy="13" r="3" /></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+  </svg>
+
+  <!-- ---------- Login ---------- -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" novalidate>
+      <svg class="login-logo" aria-hidden="true"><use href="#logo-mark" /></svg>
+      <h1>Panel de Patitas</h1>
+      <p>Entra con tu usuario para cargar animales y ventas.</p>
+      <div class="form-group">
+        <label for="login-username">Usuario</label>
+        <input id="login-username" name="username" autocomplete="username" autocapitalize="none" required>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="login-error" class="form-message" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <!-- ---------- Panel ---------- -->
+  <div id="panel-view" hidden>
+    <header class="admin-bar">
+      <div class="admin-bar-inner">
+        <a class="admin-brand" href="./">
+          <svg aria-hidden="true"><use href="#logo-mark" /></svg>
+          <span>Panel</span>
+        </a>
+        <a class="admin-link" href="/" target="_blank" rel="noopener">
+          Ver sitio <svg class="icon" aria-hidden="true"><use href="#i-external" /></svg>
+        </a>
+        <button id="logout" class="admin-link" type="button">Salir</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <p id="greeting" class="greeting"></p>
+
+      <!-- Two tabs: the radio's value picks which list shows (admin.js) -->
+      <div class="tabs" role="radiogroup" aria-label="Qué quieres ver">
+        <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="animals" checked> Animales</label>
+        <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="sales"> Ventas</label>
+      </div>
+
+      <section id="animals-tab" aria-label="Animales">
+        <button class="btn btn-primary btn-block add-btn" type="button" data-new="animal">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar animal
+        </button>
+        <h2 class="list-title">En adopción <span id="available-count"></span></h2>
+        <ul id="available-list" class="item-list"></ul>
+        <p id="available-empty" class="list-empty" hidden>No hay animales en adopción. Usa "Agregar animal" para sumar uno.</p>
+        <h2 class="list-title">Adoptados <span id="adopted-count"></span></h2>
+        <p class="list-hint">Se muestran en el sitio en "Ya encontraron casa".</p>
+        <ul id="adopted-list" class="item-list"></ul>
+        <p id="adopted-empty" class="list-empty" hidden>Cuando marques un animal como adoptado, aparece acá.</p>
+      </section>
+
+      <section id="sales-tab" aria-label="Ventas" hidden>
+        <button class="btn btn-primary btn-block add-btn" type="button" data-new="sale">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar venta
+        </button>
+        <p class="list-hint">Las ventas con fecha se ocultan solas al día siguiente.</p>
+        <ul id="sales-list" class="item-list"></ul>
+        <p id="sales-empty" class="list-empty" hidden>No hay ventas cargadas. En el sitio se muestra un aviso para seguirlos en Instagram.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ---------- Animal form ---------- -->
+  <dialog id="animal-dialog" class="sheet" aria-labelledby="animal-title">
+    <form id="animal-form" class="sheet-form" novalidate>
+      <header class="sheet-header">
+        <h2 id="animal-title">Agregar animal</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+      </header>
+
+      <div class="sheet-body">
+        <!-- Picking a file shrinks it in the browser and uploads it right away; the URL goes in photo_url -->
+        <div class="photo-field">
+          <div class="photo-preview" data-preview><span>Sin foto</span></div>
+          <label class="btn btn-secondary photo-pick">
+            <svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg>
+            <span data-pick-label>Elegir foto</span>
+            <input class="visually-hidden" type="file" accept="image/*" data-photo-input="animales">
+          </label>
+          <input type="hidden" name="photo_url">
+        </div>
+
+        <div class="form-group">
+          <label for="animal-name">Nombre *</label>
+          <input id="animal-name" name="name" required maxlength="60" placeholder="Ej: Kira, o Nube y Sombra">
+        </div>
+
+        <fieldset class="form-group">
+          <legend>Especie *</legend>
+          <div class="chip-row">
+            <label class="chip"><input class="visually-hidden" type="radio" name="species" value="perro" required> Perro</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="species" value="gato"> Gato</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group">
+          <legend>Es *</legend>
+          <div class="chip-row">
+            <label class="chip"><input class="visually-hidden" type="radio" name="sex" value="hembra" required> Hembra</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="sex" value="macho"> Macho</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="sex" value="varios"> Varios juntos</label>
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="animal-age">Edad aproximada *</label>
+          <div class="age-row">
+            <input id="animal-age" name="age_amount" type="number" inputmode="numeric" min="0" max="30" required>
+            <select name="age_unit" aria-label="Unidad">
+              <option value="meses">meses</option>
+              <option value="años">años</option>
+            </select>
+          </div>
+          <p class="field-hint">La edad se actualiza sola con el tiempo.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="animal-breed">Raza</label>
+          <input id="animal-breed" name="breed" maxlength="60" placeholder="Ej: Mestiza, Gato común">
+        </div>
+
+        <div class="form-group">
+          <label for="animal-trait">Rasgo principal</label>
+          <input id="animal-trait" name="trait" maxlength="40" placeholder="Ej: Juguetona, Bueno con niños">
+        </div>
+
+        <div class="form-group">
+          <label for="animal-description">Descripción</label>
+          <textarea id="animal-description" name="description" maxlength="400" placeholder="Cómo es, qué le gusta, qué tipo de casa busca"></textarea>
+        </div>
+
+        <fieldset class="form-group">
+          <legend>Estado</legend>
+          <div class="chip-row">
+            <label class="chip"><input class="visually-hidden" type="radio" name="status" value="disponible" checked> En adopción</label>
+            <label class="chip"><input class="visually-hidden" type="radio" name="status" value="adoptado"> Adoptado</label>
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="animal-alt">Qué se ve en la foto (opcional)</label>
+          <input id="animal-alt" name="photo_alt" maxlength="200" placeholder="Ej: Kira, cachorra negra y marrón en brazos">
+          <p class="field-hint">Lo leen en voz alta los lectores de pantalla para personas ciegas.</p>
+        </div>
+
+        <p class="form-message" role="alert" data-message hidden></p>
+      </div>
+
+      <footer class="sheet-footer">
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <button class="btn btn-secondary" type="button" data-close>Cancelar</button>
+        <!-- Two taps to delete: the first one swaps the label to ask for confirmation -->
+        <button class="btn btn-danger" type="button" data-delete hidden>Eliminar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ---------- Sale form ---------- -->
+  <dialog id="sale-dialog" class="sheet" aria-labelledby="sale-title">
+    <form id="sale-form" class="sheet-form" novalidate>
+      <header class="sheet-header">
+        <h2 id="sale-title">Agregar venta</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+      </header>
+
+      <div class="sheet-body">
+        <div class="photo-field">
+          <div class="photo-preview" data-preview><span>Sin foto</span></div>
+          <label class="btn btn-secondary photo-pick">
+            <svg class="icon" aria-hidden="true"><use href="#i-camera" /></svg>
+            <span data-pick-label>Elegir foto</span>
+            <input class="visually-hidden" type="file" accept="image/*" data-photo-input="ventas">
+          </label>
+          <input type="hidden" name="photo_url">
+        </div>
+
+        <div class="form-group">
+          <label for="sale-name">Qué se vende *</label>
+          <input id="sale-name" name="title" required maxlength="80" placeholder="Ej: Pizzas caseras">
+        </div>
+
+        <div class="form-group">
+          <label for="sale-date">Fecha de la venta o entrega</label>
+          <input id="sale-date" name="sale_date" type="date">
+          <p class="field-hint">Si la dejas vacía, la venta queda publicada hasta que la ocultes.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="sale-price">Precio</label>
+          <input id="sale-price" name="price" maxlength="60" placeholder="Ej: $8.000 la pizza">
+        </div>
+
+        <div class="form-group">
+          <label for="sale-order">Cómo pedir</label>
+          <input id="sale-order" name="how_to_order" maxlength="160" placeholder="Ej: Por WhatsApp al 3755 123456">
+        </div>
+
+        <div class="form-group">
+          <label for="sale-description">Descripción</label>
+          <textarea id="sale-description" name="description" maxlength="400" placeholder="Sabores, cantidades, dónde se retira"></textarea>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="visible" checked> Mostrar en el sitio
+        </label>
+
+        <div class="form-group">
+          <label for="sale-alt">Qué se ve en la foto (opcional)</label>
+          <input id="sale-alt" name="photo_alt" maxlength="200" placeholder="Ej: Pizzas de muzzarella recién horneadas">
+        </div>
+
+        <p class="form-message" role="alert" data-message hidden></p>
+      </div>
+
+      <footer class="sheet-footer">
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <button class="btn btn-secondary" type="button" data-close>Cancelar</button>
+        <button class="btn btn-danger" type="button" data-delete hidden>Eliminar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

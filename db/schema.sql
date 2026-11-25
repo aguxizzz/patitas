@@ -1,0 +1,51 @@
+-- Tables for the Patitas site. Safe to run again: everything is "if not exists".
+-- Applied with `npm run db:setup` (scripts/db-setup.js), which also loads db/seed.sql on an empty db.
+
+-- People who can log in to /admin. Created from the terminal with `npm run user:create`.
+create table if not exists users (
+  id            serial primary key,
+  username      text not null unique,
+  name          text not null,
+  -- scrypt hash, see lib/auth.js
+  password_hash text not null,
+  created_at    timestamptz not null default now()
+);
+
+create table if not exists animals (
+  id          serial primary key,
+  name        text not null,
+  species     text not null check (species in ('perro', 'gato')),
+  -- 'varios' is for animals adopted together (Nube y Sombra): plural labels and "adoptarlos"
+  sex         text not null check (sex in ('hembra', 'macho', 'varios')),
+  breed       text not null default '',
+  -- The panel asks for an approximate age and stores it as a birth date, so the age shown
+  -- on the site keeps going up by itself instead of staying "4 meses" forever
+  born_on     date not null,
+  trait       text not null default '',
+  description text not null default '',
+  photo_url   text not null default '',
+  photo_alt   text not null default '',
+  status      text not null default 'disponible' check (status in ('disponible', 'adoptado')),
+  adopted_on  date,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Fundraising sales the group posts on Instagram (pizzas, pastelitos, raffles...)
+create table if not exists sales (
+  id          serial primary key,
+  title       text not null,
+  description text not null default '',
+  -- Free text so it can say "$8.000 la pizza" or "2 x $5.000"
+  price       text not null default '',
+  -- Day of the sale or delivery. Past sales drop off the site by themselves
+  sale_date   date,
+  -- How to order: a phone, "por mensaje en Instagram", a pickup place...
+  how_to_order text not null default '',
+  photo_url   text not null default '',
+  photo_alt   text not null default '',
+  -- Lets them hide a sale without deleting it
+  visible     boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);

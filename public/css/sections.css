@@ -1,0 +1,1602 @@
+/* Page-specific layout, in the same order as index.html. Sections, top to bottom:
+   navbar, hero, adoptables (with the adopted strip), sales, services, process, FAQ, contact and footer.
+   Responsive rules are grouped at the end, one media query per breakpoint. */
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+
+/* No divider under the navbar, so it blends into the hero. Once the page scrolls, a soft
+   shadow fades in to separate it from the content passing under it (scroll-driven
+   animation; browsers without support just keep the flat navbar) */
+@supports (animation-timeline: scroll()) {
+  .navbar {
+    animation: navbar-raise linear both;
+    animation-timeline: scroll();
+    animation-range: 0 80px;
+  }
+}
+
+@keyframes navbar-raise {
+  to {
+    box-shadow: var(--shadow);
+  }
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: var(--navbar-height);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  /* The logo's ink is currentColor, so it follows the theme like the headings */
+  color: var(--heading);
+  text-decoration: none;
+}
+
+/* Sizes keep each symbol's viewBox ratio (54x64.5 pin, 117x23 wordmark) */
+.logo-mark {
+  width: 34px;
+  height: 40.6px;
+}
+
+.logo-word {
+  width: 102px;
+  height: 20px;
+}
+
+.logo-full {
+  display: inline-block;
+  color: var(--heading);
+}
+
+/* 120x96 viewBox */
+.logo-full svg {
+  display: block;
+  width: 130px;
+  height: 104px;
+}
+
+/* Pushes the actions to the right edge */
+.nav {
+  margin-right: auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.nav-links a:hover {
+  color: var(--heading);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-favorites {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.95rem;
+}
+
+/* Hamburger for phones; hidden until the 760px breakpoint. Swaps to an X while open */
+.menu-toggle {
+  display: none;
+}
+
+.menu-toggle .icon-close,
+.is-menu-open .menu-toggle .icon-menu {
+  display: none;
+}
+
+.is-menu-open .menu-toggle .icon-close {
+  display: block;
+}
+
+/* Number of saved favorites, filled in by main.js */
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding-inline: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- Hero ----------
+   "Uniendo familias", the lead and the actions as one block on the left, the cutout puppy
+   (WA0012, background removed) standing on the right. */
+
+.hero {
+  overflow: hidden;
+  /* Fades into the adoptables band below instead of ending in a hard edge: the bottom third
+     slides from the page background to --bg-alt, so the two sections meet with no visible line */
+  background: linear-gradient(to bottom, var(--bg) 65%, var(--bg-alt));
+}
+
+/* Two columns: the text block, vertically centered, and the puppy standing on the bottom edge.
+   The two 1fr rows around the text are what center it; the puppy spans all four */
+.hero-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 2rem;
+  /* Fills the first screen on laptops, without turning into a wall on very tall monitors;
+     the 80vw cap keeps portrait tablets from getting a stage taller than it is wide */
+  height: clamp(560px, min(100svh - var(--navbar-height), 80vw), 820px);
+  /* Makes the stage a size container, so cqw/cqh below mean % of its width/height */
+  container-type: size;
+  /* Puppy height: 86% of the stage, capped on narrow stages so its width (0.6 of the height)
+     stays under ~half the stage and the text column keeps the other half */
+  --pet-h: min(86cqh, 80cqw);
+}
+
+.hero-title {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 0 1.75rem;
+  /* Archivo Black: the logo's "PATITAS" is a drawing, not a font, and this is the closest Google
+     Font to it (wide, heavy, flat-topped A). It has a single weight, hence the 400; only the hero
+     loads it (index.html's font link). Color is the logo's ink (--heading), which flips to light in dark mode.
+     "Uniendo", the widest line, still fits the column at 1024px at the top of this clamp */
+  font-family: 'Archivo Black', var(--font-heading);
+  font-size: clamp(3.5rem, 7.5vw, 7.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--heading);
+}
+
+.hero-title span {
+  display: block;
+}
+
+/* The puppy on the right, standing on the bottom border, a little in from the container edge */
+.hero-pet {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: end;
+  width: auto;
+  height: var(--pet-h);
+  margin-right: 2cqw;
+  pointer-events: none;
+}
+
+/* The cutout ends in a straight cut at the paws: this strip over the stage's bottom edge fades
+   them into --bg-alt, the same color the hero's background ends in. A layer on top instead of a
+   mask on the image, because a mask would also crop the dark-mode glow into a rectangle.
+   Absolutely positioned, so it takes no grid cell. It bleeds past the container to the screen
+   edges (the hero clips the overflow); at container width its ends showed as a faint rectangle */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto calc(50% - 50vw) 0;
+  height: 13cqh;
+  background: linear-gradient(to bottom, transparent, var(--bg-alt));
+  pointer-events: none;
+}
+
+/* A black dog disappears on the dark background: a soft orange glow that follows its outline
+   (drop-shadow traces the PNG's transparency, unlike box-shadow which would draw a rectangle) */
+:root:has(#theme-toggle:checked) .hero-pet {
+  filter: drop-shadow(0 0 28px rgba(237, 154, 72, 0.26));
+}
+
+/* Short intro over the actions, a step bigger and darker than body muted so it reads as part
+   of the heading block. balance splits it into lines of similar length */
+.hero-lead {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+/* Lead and actions right under the heading, same left edge. z-index keeps the buttons over
+   the fade strip if a short stage pushes them down to it */
+.hero-cta {
+  position: relative;
+  z-index: 2;
+  grid-column: 1;
+  grid-row: 3;
+  display: grid;
+  gap: 1.75rem;
+  max-width: 26rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+/* Main action: the logo orange with ink text (the orange is too light for white text) and an
+   arrow that nudges forward on hover, so it reads as "go down to the animals" */
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0 1.4rem 0 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 18px -8px rgba(166, 90, 15, 0.55);
+  transition: background-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.hero-btn .icon {
+  transition: transform var(--transition);
+}
+
+.hero-btn:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 10px 24px -10px rgba(166, 90, 15, 0.6);
+}
+
+.hero-btn:hover .icon {
+  transform: translateX(3px);
+}
+
+.hero-btn:active {
+  transform: translateY(1px);
+}
+
+/* Secondary action as a plain link: same ink as the heading, underline that turns orange on hover */
+.hero-link {
+  padding-block: 0.5rem;
+  color: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: color var(--transition), text-decoration-color var(--transition);
+}
+
+.hero-link:hover {
+  color: var(--accent-text);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 760px) {
+  /* Phones go back to normal flow: heading, lead and buttons, then the puppy standing on the
+     hero's bottom edge */
+  .hero-stage {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    /* Size containment needs a fixed height; here the stage grows with its content */
+    container-type: normal;
+    padding-top: 2rem;
+  }
+
+  .hero-title {
+    margin-bottom: 0;
+    /* "Uniendo" is ~4.4em wide in Archivo Black, so 17vw keeps it inside 360-390px phones */
+    font-size: clamp(2.75rem, 17vw, 4.5rem);
+  }
+
+  /* Lead across the top, the actions under it */
+  .hero-cta {
+    width: auto;
+    margin-top: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .hero-lead {
+    font-size: 1.1rem;
+  }
+
+  /* A bit more compact, so the button and the link fit on one row at 360-390px */
+  .hero-actions {
+    column-gap: 1.25rem;
+  }
+
+  .hero-btn {
+    min-height: 3.25rem;
+    padding: 0 1.1rem 0 1.35rem;
+    font-size: 1rem;
+  }
+
+  .hero-link {
+    font-size: 1rem;
+  }
+
+  /* Last in the column (it comes before the buttons in the HTML), so it still stands on the
+     hero's bottom edge, centered under the text */
+  .hero-pet {
+    order: 1;
+    align-self: center;
+    height: 330px;
+    margin: 1.5rem 0 0;
+  }
+
+  /* cqh doesn't apply without size containment: a fixed strip for the 330px puppy.
+     In a flex container `order` also sets the painting order, so it needs a higher one than
+     the puppy's or the puppy would be drawn over it */
+  .hero-stage::after {
+    order: 2;
+    height: 3.5rem;
+  }
+}
+
+/* ---------- Shared section spacing ---------- */
+
+.section {
+  padding-block: clamp(4rem, 8vw, 6.5rem);
+}
+
+/* Tinted band; alternates with the plain background from one section to the next */
+.section-alt {
+  background: var(--bg-alt);
+}
+
+/* ---------- Adoptables ---------- */
+
+/* One toolbar row sitting straight on the tinted band (no panel around it: a white box holding
+   white fields read like a form). Every control shares --control-h so the row lines up */
+.filters {
+  --control-h: 44px;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto minmax(180px, 220px) auto;
+  align-items: end;
+  gap: 1rem 1.25rem;
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.filters .field {
+  height: var(--control-h);
+  padding-block: 0;
+}
+
+.search {
+  position: relative;
+}
+
+/* The magnifier sits inside the field; the input gets left padding to make room */
+.search .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search .field {
+  padding-left: 2.6rem;
+}
+
+/* Species as a segmented control: one bordered track, the picked option filled with the accent.
+   Same height and corner radius as the fields beside it, instead of loose pills */
+.chip-list {
+  display: flex;
+  gap: 2px;
+  height: var(--control-h);
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.chip-list .chip {
+  justify-content: center;
+  padding: 0 1rem;
+  border: 0;
+  /* Inner radius = outer radius minus the 3px track padding, so the corners stay concentric */
+  border-radius: 5px;
+  background: transparent;
+}
+
+.chip-list .chip:hover {
+  background: var(--bg-alt);
+}
+
+.chip-list .chip:has(input:checked) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Label row on top (name left, value right) and the track under it, together the same
+   height as a field so the slider's baseline matches the rest of the row */
+.range {
+  display: grid;
+  gap: 0.35rem;
+  height: var(--control-h);
+  align-content: end;
+}
+
+.range label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.range output {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+/* ----- Age slider -----
+   Still a native <input type="range"> (keyboard and screen readers keep working), with the
+   browser look removed. Chrome/Safari and Firefox name the parts differently, so each part
+   is written twice. --fill is the filled share of the track, updated by main.js */
+
+.range input {
+  --thumb: 20px;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.range input:focus-visible {
+  outline: none;
+}
+
+.range input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  /* Two hard color stops at the same point: accent up to the thumb, grey after it */
+  background: linear-gradient(to right, var(--accent) var(--fill, 100%), var(--border-strong) var(--fill, 100%));
+}
+
+.range input::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+/* Firefox paints the filled part by itself, no --fill needed */
+.range input::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.range input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  /* Centers the thumb on the 6px track, whatever --thumb is set to */
+  margin-top: calc((6px - var(--thumb)) / 2);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  appearance: none;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.range input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+/* Soft halo on hover and keyboard focus, a slightly bigger thumb while dragging */
+.range input:hover::-webkit-slider-thumb,
+.range input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.range input:hover::-moz-range-thumb,
+.range input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.range input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.range input:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+/* "6 mascotas" / "2 de 6 mascotas" on the left, the reset link on the right (main.js fills both) */
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+.results-count {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Text-only button: a reset doesn't deserve a box next to six "adopt" buttons */
+.link-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--heading);
+}
+
+.animals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* position: relative anchors the CTA's stretched click area (see .animal-cta::after) */
+.animal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.animal-card:hover,
+.animal-card:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+/* Fixed frame so portrait and landscape WhatsApp photos line up in the grid. The photos are
+   roughly square; 5:4 keeps the faces whole without making the cards too tall */
+.animal-photo {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+
+.animal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Slightly above center: in these photos the faces sit in the upper half */
+  object-position: 50% 30%;
+  transition: transform 0.4s ease;
+}
+
+.animal-card:hover .animal-photo img {
+  transform: scale(1.03);
+}
+
+/* Species label on the photo, opposite the heart. Same pill shape as the trait below.
+   top = the heart's 0.75rem plus half the height difference, so both share a center line */
+.animal-species {
+  position: absolute;
+  top: calc(0.75rem + 9px);
+  left: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  /* Always light, like the heart, since it sits on a photo */
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-sm);
+  color: #1e1c18;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.animal-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1.35rem;
+}
+
+.animal-header h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.animal-header p {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* One personality trait, quieter than a button so it doesn't compete with the CTA */
+.animal-trait {
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.animal-desc {
+  /* Added to the body's gap: a bit more air between the text and the action */
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+/* margin-top: auto pins the button to the bottom, so it lines up across a row of cards
+   even when the descriptions have different lengths */
+/* Tinted, not solid orange: with six cards on screen, six solid bars outshouted the photos and
+   names. It fills with the full orange when the card is hovered, like the other primary buttons */
+.animal-cta {
+  width: 100%;
+  margin-top: auto;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Stretched link: the whole card (photo included) opens the adoption form, since on a phone
+   people tap the photo first. The heart sits above this layer so it keeps its own click */
+.animal-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.animal-card .favorite {
+  z-index: 1;
+}
+
+.animal-card:hover .animal-cta {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.animal-cta .icon {
+  transition: transform var(--transition);
+}
+
+.animal-card:hover .animal-cta .icon {
+  transform: translateX(3px);
+}
+
+.no-results {
+  padding: 3rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+}
+
+.no-results strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+  color: var(--heading);
+}
+
+.no-results p {
+  margin: 0 0 1.25rem;
+}
+
+/* ----- Adopted strip -----
+   Animals marked "adoptado" in the panel, under the adoption grid on the same band. Small round
+   photos so it reads as good news under the cards, not as more animals to adopt. */
+
+.adopted {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.adopted-title {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+}
+
+/* As many 220px columns as fit, so 2 or 12 adopted animals both line up without breakpoints */
+.adopted-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adopted-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.adopted-item img,
+.adopted-photo-empty {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--border);
+  object-fit: cover;
+}
+
+.adopted-item strong {
+  display: block;
+  color: var(--heading);
+  line-height: 1.3;
+}
+
+.adopted-item span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- Fundraising sales ----------
+   Replaces the old photo gallery. Each sale is a horizontal card: photo on the left, date,
+   title, description and the price / how-to-order details on the right. */
+
+.sales-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.sale-card {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sale-card-no-photo {
+  grid-template-columns: 1fr;
+}
+
+/* The photo fills the card's height, whatever the text length; min-height keeps a short
+   sale from squashing it into a strip */
+.sale-photo {
+  min-height: 220px;
+  background: var(--bg-alt);
+}
+
+.sale-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sale-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+}
+
+.sale-date {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.sale-body h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.sale-desc {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* margin-top: auto pins the details to the bottom, so price rows line up across a row of cards */
+.sale-details {
+  display: grid;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.sale-details div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.75rem;
+}
+
+.sale-details dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sale-details dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.sales-empty {
+  padding: 2.5rem 1.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+}
+
+.sales-empty p {
+  margin: 0 0 0.75rem;
+}
+
+/* ---------- Services ----------
+   Heading on the left, the three services on the right as rows of one white panel.
+   The heading column is narrower and centered on the panel, so it doesn't leave an empty
+   block under the link. */
+
+.services {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem 5rem;
+  align-items: center;
+}
+
+.services .section-title {
+  margin-bottom: 0;
+}
+
+/* Text link with an arrow that nudges right on hover */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.link-arrow .icon {
+  transition: transform var(--transition);
+}
+
+.link-arrow:hover .icon {
+  transform: translateX(3px);
+}
+
+.services-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.service {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.75rem 2rem;
+}
+
+/* Dividers only between rows, not above the first one */
+.service + .service {
+  border-top: 1px solid var(--border);
+}
+
+/* Bare line icon, no tinted tile: the tile + heading combo is the stock feature-card look.
+   It sits in a fixed 2rem column, centered both ways against the heading + text block,
+   so the three icons line up even though their drawings have different widths */
+.service-icon {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 2rem;
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.service-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.service h3 {
+  margin-bottom: 0.3rem;
+}
+
+.service p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- Process ----------
+   Four steps in a row, each with a numbered circle; a thin line runs from one circle to
+   the next. On phones the row turns into a vertical timeline (see the responsive block). */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  counter-increment: step;
+}
+
+/* The number comes from the counter, so the markup stays a plain list */
+.step::before {
+  content: counter(step);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+
+/* Connector: starts right after this circle and stops just before the next one.
+   The 2rem in the width is the grid gap, which also separates the circles */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: calc(52px + 0.75rem);
+  width: calc(100% + 2rem - 52px - 1.5rem);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.step h3 {
+  margin-bottom: 0.4rem;
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.steps-cta {
+  margin-top: 3rem;
+}
+
+.steps-cta .icon {
+  transition: transform var(--transition);
+}
+
+.steps-cta:hover .icon {
+  transform: translateX(3px);
+}
+
+/* ---------- FAQ ----------
+   Same two-column layout as the services (heading left, white panel right), so the two
+   tinted bands read as a pair. */
+
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem 5rem;
+  align-items: start;
+}
+
+.faq .section-title {
+  margin-bottom: 0;
+}
+
+.faq-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.faq-item + .faq-item {
+  border-top: 1px solid var(--border);
+}
+
+/* The whole question row is the click target; list-style and the webkit marker hide the
+   default triangle, replaced by the chevron on the right */
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 2rem;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--heading);
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary:hover {
+  color: var(--accent-text);
+}
+
+/* Focus ring inside the panel, so the rounded corners don't cut it */
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
+
+.faq-item summary .icon {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--transition);
+}
+
+.faq-item[open] summary .icon {
+  transform: rotate(180deg);
+  color: var(--accent-text);
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 2rem 1.5rem;
+  color: var(--muted);
+}
+
+/* Smooth open/close where the browser can animate to height: auto (Chrome 131+);
+   elsewhere the answer just appears, which is fine */
+@supports (interpolate-size: allow-keywords) {
+  .faq-list {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.25s ease, content-visibility 0.25s allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    height: auto;
+  }
+}
+
+/* ---------- Contact (with the old "nosotros" text and the donations) ----------
+   About text and contact details on the left, the form in a white panel on the right,
+   and a full-width donation strip underneath. */
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 3rem 5rem;
+  align-items: start;
+}
+
+.contact .section-title {
+  margin-bottom: 2rem;
+}
+
+.contact-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Bare icon like the services ones, sized to the two text lines beside it */
+.contact-icon {
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.contact-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.contact-list strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* <address> is italic by default */
+.contact-list address {
+  font-style: normal;
+}
+
+.contact-list a,
+.contact-list address,
+.contact-list span:not(.contact-icon) {
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.contact-list a {
+  text-decoration: none;
+}
+
+.contact-list a:hover {
+  color: var(--accent-text);
+}
+
+.contact-form {
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-form > p {
+  /* The form gets wide on tablets; the intro line shouldn't follow it (~65 characters) */
+  max-width: 34rem;
+  margin: 0.3rem 0 1.5rem;
+  color: var(--muted);
+}
+
+/* Name and email side by side; they're short fields */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.contact-form .btn {
+  margin-top: 0.5rem;
+}
+
+.donate {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  padding: 1.75rem 2rem;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  /* Keeps the anchor from #donar clear of the sticky navbar */
+  scroll-margin-top: calc(var(--navbar-height) + 1.5rem);
+}
+
+.donate-text {
+  margin-right: auto;
+}
+
+.donate-text h3 {
+  margin-bottom: 0.25rem;
+}
+
+.donate-text p {
+  /* The strip spans the whole container; without a cap this ran ~86 characters per line */
+  max-width: 34rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Flyer phones under the donation text; bold links so they read as something to tap */
+.donate-text .donate-phones {
+  margin-top: 0.5rem;
+  color: var(--text);
+}
+
+.donate-phones a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.donate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding-block: 4rem 2rem;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+}
+
+/* Brand column wider; the three link columns share the rest */
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 3rem;
+}
+
+.footer-brand p {
+  max-width: 340px;
+  margin: 1rem 0 1.25rem;
+  color: var(--muted);
+}
+
+.social-links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Plain small headings in ink; tracked uppercase labels read as template filler */
+.footer h3 {
+  margin-bottom: 0.9rem;
+  font-size: 1rem;
+  color: var(--heading);
+}
+
+.footer-links {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent-text);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+/* Login link for the owners; muted on purpose, visitors don't need it */
+.footer-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.footer-admin .icon {
+  width: 1em;
+  height: 1em;
+}
+
+.footer-admin:hover {
+  color: var(--accent-text);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1024px) {
+  /* Brand on its own row, the three link columns under it */
+  .footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  /* Two rows of two; the connector would point at the next row's first circle, so it goes */
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  .step:not(:last-child)::after {
+    display: none;
+  }
+
+  .animals-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Two rows instead of the sort wrapping alone: search + species, then age + sort */
+  .filters {
+    grid-template-columns: 1fr auto;
+  }
+
+  /* One sale per row: side by side the text column got too narrow next to the photo */
+  .sales-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  /* Heading on top of the panel once two columns get too tight */
+  .services,
+  .faq,
+  .contact {
+    grid-template-columns: 1fr;
+  }
+
+  /* Buttons wrap under the text instead of squeezing into one row */
+  .donate {
+    flex-wrap: wrap;
+  }
+
+  .donate-text {
+    flex: 1 1 280px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Links collapse into a panel that drops from under the navbar (toggled by main.js).
+     It's positioned against .navbar, which is sticky, so it spans the full screen width */
+  .nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.25rem 1.25rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.5rem);
+    transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+  }
+
+  .is-menu-open .nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Big rows with a divider: easy to hit with a thumb */
+  .nav-links a {
+    display: block;
+    padding-block: 0.95rem;
+    font-size: 1.05rem;
+    color: var(--heading);
+  }
+
+  .nav-links li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-actions {
+    margin-left: auto;
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  /* Only the heart and the count, to fit next to the logo */
+  .btn-favorites-label {
+    display: none;
+  }
+
+  /* Filters stack one per row: half-width age and sort didn't fit "Más recientes" in one line */
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .dropdown-toggle {
+    min-width: 0;
+  }
+
+  /* The three species options share the full width, so each is an easy thumb target */
+  .chip-list .chip {
+    flex: 1;
+  }
+
+  /* A bigger thumb for fingers; the track stays thin */
+  .range input {
+    --thumb: 26px;
+  }
+
+  /* A swipeable row instead of six full-height cards stacked: each card snaps to the left
+     edge and the next one peeks in, which hints there's more. The row bleeds to the screen
+     edges (negative margin = the container's 1.25rem gutter) so cards slide in from outside */
+  .animals-grid {
+    display: flex;
+    gap: 0.85rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .animals-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Capped so a wide phone in landscape shows almost two cards instead of one huge one */
+  .animal-card {
+    flex: 0 0 min(84%, 340px);
+    scroll-snap-align: start;
+  }
+
+  /* Photo on top, text under it */
+  .sale-card {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .sale-body {
+    padding: 1.25rem;
+  }
+
+  .service {
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  /* Vertical timeline: circle on the left, text beside it, and the line drops from each
+     circle down to the next one */
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .step {
+    padding-left: calc(44px + 1.1rem);
+  }
+
+  .step::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
+
+  .step:not(:last-child)::after {
+    display: block;
+    top: calc(44px + 0.5rem);
+    left: 22px;
+    width: 0;
+    height: calc(100% - 44px + 2rem - 1rem);
+    border-top: 0;
+    border-left: 1px dashed var(--border-strong);
+  }
+
+  .steps-cta {
+    width: 100%;
+    margin-top: 2.5rem;
+  }
+
+  .faq-item summary {
+    padding: 1.15rem 1.25rem;
+    font-size: 1rem;
+  }
+
+  .faq-item p {
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .contact-form {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-form .btn {
+    width: 100%;
+  }
+
+  .donate {
+    margin-top: 3rem;
+    padding: 1.5rem 1.25rem;
+  }
+
+  /* One full-width button per row: side by side, "Donar comida" broke into two lines */
+  .donate-actions {
+    width: 100%;
+  }
+
+  .donate-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  /* A narrower column gap, so "Preguntas frecuentes" stays on one line */
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+  }
+
+  .footer-links a {
+    font-size: 0.95rem;
+  }
+}

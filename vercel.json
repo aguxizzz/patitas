@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page"
+    }
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "templates/**"
+    }
+  },
+  "regions": [
+    "gru1"
+  ]
+}

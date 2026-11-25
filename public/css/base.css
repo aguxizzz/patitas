@@ -1,0 +1,139 @@
+/* Base styles: reset, typography, layout helpers and the reduced-motion rule.
+   Loaded right after variables.css and before components.css / sections.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Figtree has a smaller x-height than most sans fonts, so at 16px it read a step small.
+   Scaling the root (instead of body) keeps every rem-sized label and spacing in proportion */
+html {
+  font-size: 106.25%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--navbar-height);
+  /* No visible scrollbar on the right edge; the page still scrolls with wheel, touch and keys */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+/* Lock the page scroll while a modal is open */
+body:has(.modal:target) {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--heading);
+  text-wrap: balance;
+  /* Slightly wide cut (Archivo's wdth axis) like the logo, with a touch tighter tracking */
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+}
+
+/* 800 is heavy at h3 sizes in Archivo; 700 keeps names and card titles from looking bold-on-bold */
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* pretty avoids a lone word on the last line of any paragraph */
+p {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* The hidden attribute is what main.js toggles; without !important, classes that set
+   display (like .animal-card's flex) would win and the element would stay visible */
+[hidden] {
+  display: none !important;
+}
+
+/* Hides an element visually but keeps it for screen readers and the keyboard.
+   Used on the checkboxes and radios that drive the CSS-only interactions. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Wide enough for the hero's text column and the puppy to sit side by side */
+.container {
+  width: min(1320px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* Icons come from the <svg> sprite at the top of index.html; they take the text color */
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Respect the OS "reduce motion" setting: no modal, dropdown or toast animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

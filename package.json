@@ -1,0 +1,18 @@
+{
+  "name": "patitas",
+  "private": true,
+  "description": "Patitas site: static page in public/, Vercel functions in api/, Postgres on Neon, photos on R2",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.js",
+    "db:setup": "node --env-file-if-exists=.env scripts/db-setup.js",
+    "user:create": "node --env-file-if-exists=.env scripts/create-user.js"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "postgres": "^3.4.5"
+  }
+}
