@@ -7,7 +7,16 @@
 }
 
 body {
+  /* Width of the panel's column, shared by the top bar and the content so their edges line up.
+     Wide enough for three cards per row on a laptop, four on big monitors */
+  --page: min(1320px, 100% - 2.5rem);
   background: var(--bg);
+}
+
+@media (min-width: 2200px) {
+  body {
+    --page: 1680px;
+  }
 }
 
 .btn-block {
@@ -71,12 +80,11 @@ body {
   background: var(--surface);
 }
 
-/* Same 640px column as the content, so the bar's edges line up with the lists */
 .admin-bar-inner {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  width: min(640px, 100% - 2.5rem);
+  width: var(--page);
   height: 60px;
   margin-inline: auto;
 }
@@ -123,10 +131,10 @@ body {
 
 /* ---------- Content ---------- */
 
-/* One narrow column: the panel is mostly used on a phone, and on a computer long rows
-   would put the switch far from the name it belongs to */
+/* Phones get one column of rows; from tablets up the rows become cards in a grid (see
+   .item-list), so the switch never ends up far from the name it belongs to */
 .admin-main {
-  width: min(640px, 100% - 2.5rem);
+  width: var(--page);
   margin-inline: auto;
   padding-block: 1.5rem 4rem;
 }
@@ -141,7 +149,6 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
-  margin-bottom: 1.5rem;
   padding: 0.25rem;
   border-radius: var(--radius);
   background: var(--bg-alt);
@@ -167,9 +174,28 @@ body {
   outline-offset: 2px;
 }
 
-.add-btn {
+/* Phones: tabs on top, full-width "Agregar" under them. From 700px: one row, tabs on the left
+   and the button on the right, both at their natural width */
+.toolbar {
+  display: grid;
+  gap: 1.5rem;
   margin-bottom: 2rem;
+}
+
+.add-btn {
   padding-block: 0.9rem;
+}
+
+@media (min-width: 700px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 340px) auto;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .add-btn {
+    padding-block: 0.75rem;
+  }
 }
 
 .list-title {
@@ -199,23 +225,37 @@ body {
 
 /* ---------- Item rows ---------- */
 
+/* Cards fill as many 340px columns as fit: one on phones, two on tablets, three on laptops */
 .item-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 0.6rem;
   margin: 0 0 2rem;
   padding: 0;
   list-style: none;
 }
 
+@media (min-width: 700px) {
+  .item-list {
+    gap: 0.85rem;
+  }
+}
+
+/* Each card measures its own width, so the layout below depends on the card and not on the
+   screen: a phone and a tablet with two narrow columns get the same compact version */
 .item {
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.item-body {
   display: grid;
   grid-template-columns: 64px 1fr auto;
   align-items: center;
   gap: 0.85rem;
   padding: 0.6rem 0.85rem 0.6rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .item-photo {
@@ -247,8 +287,11 @@ body {
 
 .item-text span {
   display: block;
+  overflow: hidden;
   font-size: 0.85rem;
   color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .item-actions {
@@ -309,6 +352,48 @@ body {
 .switch input:focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
+}
+
+/* Narrow cards (phones, two columns on a tablet): in one line the name got cut at "Nube ..."
+   and the age wrapped, so the photo spans two lines, name and age go on the first and the
+   switch and "Editar" under them */
+@container (max-width: 400px) {
+  .item-body {
+    grid-template-columns: 72px 1fr;
+    grid-template-areas:
+      'photo text'
+      'photo actions';
+    row-gap: 0.45rem;
+    align-items: start;
+    padding: 0.6rem;
+  }
+
+  .item-photo {
+    grid-area: photo;
+    width: 72px;
+    height: 72px;
+  }
+
+  .item-text {
+    grid-area: text;
+    padding-top: 0.1rem;
+  }
+
+  .item-actions {
+    grid-area: actions;
+    justify-content: space-between;
+  }
+
+  /* Label beside the switch instead of under it, to keep the second line short */
+  .switch {
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .item-edit {
+    padding: 0.35rem 0.75rem;
+  }
 }
 
 /* ---------- Form sheets ----------

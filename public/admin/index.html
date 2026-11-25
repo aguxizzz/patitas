@@ -70,16 +70,22 @@
     <main class="admin-main">
       <p id="greeting" class="greeting"></p>
 
-      <!-- Two tabs: the radio's value picks which list shows (admin.js) -->
-      <div class="tabs" role="radiogroup" aria-label="Qué quieres ver">
-        <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="animals" checked> Animales</label>
-        <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="sales"> Ventas</label>
+      <!-- Tabs plus the matching "Agregar" button: stacked on phones, one row from tablets up.
+           The radio's value picks which list and which button show (admin.js) -->
+      <div class="toolbar">
+        <div class="tabs" role="radiogroup" aria-label="Qué quieres ver">
+          <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="animals" checked> Animales</label>
+          <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="sales"> Ventas</label>
+        </div>
+        <button id="new-animal" class="btn btn-primary add-btn" type="button" data-new="animal">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar animal
+        </button>
+        <button id="new-sale" class="btn btn-primary add-btn" type="button" data-new="sale" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar venta
+        </button>
       </div>
 
       <section id="animals-tab" aria-label="Animales">
-        <button class="btn btn-primary btn-block add-btn" type="button" data-new="animal">
-          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar animal
-        </button>
         <h2 class="list-title">En adopción <span id="available-count"></span></h2>
         <ul id="available-list" class="item-list"></ul>
         <p id="available-empty" class="list-empty" hidden>No hay animales en adopción. Usa "Agregar animal" para sumar uno.</p>
@@ -90,9 +96,6 @@
       </section>
 
       <section id="sales-tab" aria-label="Ventas" hidden>
-        <button class="btn btn-primary btn-block add-btn" type="button" data-new="sale">
-          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg> Agregar venta
-        </button>
         <p class="list-hint">Las ventas con fecha se ocultan solas al día siguiente.</p>
         <ul id="sales-list" class="item-list"></ul>
         <p id="sales-empty" class="list-empty" hidden>No hay ventas cargadas. En el sitio se muestra un aviso para seguirlos en Instagram.</p>

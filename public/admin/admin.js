@@ -96,11 +96,11 @@ async function showPanel(user) {
   await Promise.all([loadAnimals(), loadSales()]);
 }
 
-// Tabs: the checked radio decides which section is visible
+// Tabs: the checked radio decides which section and which "Agregar" button are visible
 document.querySelectorAll('input[name="tab"]').forEach((radio) => {
   radio.addEventListener('change', () => {
-    $('#animals-tab').hidden = radio.value !== 'animals';
-    $('#sales-tab').hidden = radio.value !== 'sales';
+    $('#animals-tab').hidden = $('#new-animal').hidden = radio.value !== 'animals';
+    $('#sales-tab').hidden = $('#new-sale').hidden = radio.value !== 'sales';
   });
 });
 
@@ -140,7 +140,8 @@ $('#logout').addEventListener('click', async () => {
 function row({ id, kind, photo, title, detail, switchLabel, switchOn, off }) {
   const li = document.createElement('li');
   li.className = `item${off ? ' is-off' : ''}`;
-  li.innerHTML = `
+  // The grid lives on an inner div because the li is the container its own width is measured on (admin.css)
+  li.innerHTML = `<div class="item-body">
     ${photo ? `<img class="item-photo" src="${escape(photo)}" alt="">` : '<span class="item-photo"></span>'}
     <div class="item-text">
       <strong>${escape(title)}</strong>
@@ -152,7 +153,8 @@ function row({ id, kind, photo, title, detail, switchLabel, switchOn, off }) {
         ${escape(switchLabel)}
       </label>
       <button class="btn btn-secondary item-edit" type="button" data-edit="${kind}" data-id="${id}">Editar</button>
-    </div>`;
+    </div>
+  </div>`;
   return li;
 }
 
