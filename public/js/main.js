@@ -1,8 +1,11 @@
 // Interactive extras for the home page (templates/index.html, cards rendered by api/page.js): search, type/age filters, the custom age slider and sort
-// dropdown, the saved theme and toast messages. Modals stay CSS-only (:target);
+// dropdown, the choice groups in the forms, the saved theme and toast messages. Modals stay CSS-only (:target);
 // this file only opens/closes them by changing the URL hash.
 
 const STORAGE_THEME = 'patitas-tema';
+// The group's WhatsApp, where both forms send their message: set in the panel ("Ajustes") and
+// written on <body> by api/page.js, already in wa.me form (549 + area code + number)
+const WHATSAPP_NUMBER = document.body.dataset.whatsappNumber;
 const TOAST_DURATION = 2500;
 // How long the age thumb takes to glide to the nearest whole year
 const SNAP_DURATION = 180;
@@ -346,16 +349,66 @@ document.querySelectorAll('[data-adopt]').forEach((link) => {
   });
 });
 
-// ---------- Forms and donation buttons ----------
-// The submit event only fires once the native validation (required, minlength...) passed.
+// ---------- Forms ----------
+// There's no backend for requests: each form becomes a WhatsApp message to the group, written
+// for the visitor, who only has to tap send. The submit event only fires once the native
+// validation (required, minlength...) passed.
 
-document.querySelectorAll('form[data-toast]').forEach((form) => {
+/** Text of the picked chip in a choice group ("Casa con patio"), lowercased to fit mid-sentence. */
+function choiceText(form, name) {
+  return form.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim().toLowerCase();
+}
+
+const WHATSAPP_MESSAGES = {
+  adopcion: (form, data) => [
+    `¡Hola! Soy ${data.get('nombre').trim()} y quiero adoptar a ${data.get('mascota')}.`,
+    `Viviría en: ${choiceText(form, 'vivienda')}.`,
+    `Otros animales: ${choiceText(form, 'otros')}.`,
+  ].join('\n'),
+  contacto: (form, data) => `¡Hola! Soy ${data.get('nombre').trim()}.\n${data.get('mensaje').trim()}`,
+};
+
+document.querySelectorAll('form[data-whatsapp]').forEach((form) => {
   form.addEventListener('submit', (event) => {
-    // No backend: instead of navigating to #gracias with the data in the URL, confirm with a toast
     event.preventDefault();
-    form.reset();
+
+    // No number saved in the panel yet: point to Instagram instead of opening a broken chat
+    if (!WHATSAPP_NUMBER) {
+      showToast('Por ahora escribinos por Instagram a @patitasadelvalle');
+      return;
+    }
+
+    const text = WHATSAPP_MESSAGES[form.dataset.whatsapp](form, new FormData(form));
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+    // New tab so the page stays open behind it; on phones wa.me hands off to the app.
+    // If a popup blocker eats the tab, go there in this one instead of failing silently
+    const tab = window.open(url, '_blank');
+    if (tab) tab.opener = null;
+    else location.href = url;
+
+    // No reset: if they close WhatsApp without sending, the answers are still here to retry
     if (form.closest('.modal')) closeModal();
-    showToast(form.dataset.toast);
+    showToast('Se abrió WhatsApp con tu mensaje. Solo falta tocar enviar.');
+  });
+});
+
+// Choice groups (radios styled as chips): the radios are invisible, so the browser's "pick one"
+// bubble would point at nothing. Cancel it and show the message under the group instead
+document.querySelectorAll('.choice-group').forEach((group) => {
+  const error = group.querySelector('.field-error');
+  const radios = group.querySelectorAll('input[type="radio"]');
+  radios.forEach((radio) => {
+    radio.addEventListener('invalid', (event) => {
+      event.preventDefault();
+      error.hidden = false;
+    });
+    radio.addEventListener('change', () => {
+      error.hidden = true;
+    });
+  });
+  radios[0].form.addEventListener('reset', () => {
+    error.hidden = true;
   });
 });
 

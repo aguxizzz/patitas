@@ -1190,60 +1190,128 @@
   color: var(--muted);
 }
 
-/* Name and email side by side; they're short fields */
-.form-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 1rem;
-}
-
 .contact-form .btn {
   margin-top: 0.5rem;
 }
 
-.donate {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 4rem;
-  padding: 1.75rem 2rem;
-  border-radius: var(--radius-lg);
+/* "No somos un servicio de emergencias": a quiet tinted note between the about text and
+   the contact list, visible enough that people read it before writing. The section title
+   above already leaves 2rem, so it only needs space below */
+.contact-note {
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
-  /* Keeps the anchor from #donar clear of the sticky navbar */
-  scroll-margin-top: calc(var(--navbar-height) + 1.5rem);
+  color: var(--muted);
 }
 
-.donate-text {
-  margin-right: auto;
+.contact-note strong {
+  color: var(--heading);
 }
 
-.donate-text h3 {
-  margin-bottom: 0.25rem;
+/* ---------- How to help ----------
+   Everyday actions as icon rows on the left (same icon column as the services), and the
+   ways to give money grouped in one card on the right, so "doná" reads as its own thing. */
+
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 3rem 5rem;
+  align-items: start;
 }
 
-.donate-text p {
-  /* The strip spans the whole container; without a cap this ran ~86 characters per line */
-  max-width: 34rem;
+.help-list {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-item {
+  display: flex;
+  gap: 1.25rem;
+}
+
+/* Icon lines up with the heading instead of centering on the whole block */
+.help-item .service-icon {
+  align-self: start;
+  padding-top: 0.1rem;
+}
+
+.help-item h3 {
+  margin-bottom: 0.3rem;
+}
+
+/* No max-width: the 7fr column already keeps lines readable, and a cap here left a gap
+   between the text and the donate card that made the section look shifted left */
+.help-item p {
   margin: 0;
   color: var(--muted);
 }
 
-/* Flyer phones under the donation text; bold links so they read as something to tap */
-.donate-text .donate-phones {
-  margin-top: 0.5rem;
-  color: var(--text);
+.help-item a {
+  font-weight: 600;
+  color: var(--accent-text);
 }
 
-.donate-phones a {
+.donate-card {
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  /* Keeps the anchor from #ayudar links clear of the sticky navbar */
+  scroll-margin-top: calc(var(--navbar-height) + 1.5rem);
+}
+
+.donate-card > p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+/* Each way to give: label on top, detail below, divided like the service rows */
+.donate-ways {
+  margin: 1.5rem 0 0;
+}
+
+.donate-ways > div {
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.donate-ways dt {
   font-weight: 600;
+  color: var(--heading);
+}
+
+.donate-ways dd {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+}
+
+.donate-ways a {
+  font-weight: 600;
+  color: var(--accent-text);
   white-space: nowrap;
+}
+
+/* The alias is what people copy into the app: one tap selects it whole */
+.donate-alias {
+  color: var(--heading);
+  user-select: all;
+}
+
+.donate-card .link-arrow {
+  margin-top: 0.75rem;
 }
 
 /* ---------- Footer ---------- */
 
 .footer {
   padding-block: 4rem 2rem;
-  background: var(--bg-alt);
+  /* Plain background: Contacto right above is section-alt, so this keeps the alternation */
+  background: var(--bg);
   border-top: 1px solid var(--border);
 }
 
@@ -1364,6 +1432,7 @@
 @media (max-width: 960px) {
   /* Heading on top of the panel once two columns get too tight */
   .services,
+  .help,
   .faq,
   .contact {
     grid-template-columns: 1fr;
@@ -1531,16 +1600,11 @@
     padding: 1.5rem 1.25rem;
   }
 
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
   .contact-form .btn {
     width: 100%;
   }
 
-  .donate {
-    margin-top: 3rem;
+  .donate-card {
     padding: 1.5rem 1.25rem;
   }
 

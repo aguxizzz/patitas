@@ -1,6 +1,5 @@
 /* Reusable pieces used across several sections: buttons, segmented filters, section
-   headings, forms, the custom dropdown, the theme toggle, modals
-   and toast. */
+   headings, forms, choice groups, the custom dropdown, the theme toggle, modals and toast. */
 
 /* ---------- Buttons ---------- */
 
@@ -41,7 +40,7 @@
 }
 
 /* ---------- Chips ----------
-   A radio inside each label, used as the species filter. */
+   A radio inside each label: the species filter and the choice groups in the forms. */
 
 .chip {
   display: inline-flex;
@@ -259,6 +258,28 @@
 /* Required dropdown left empty on submit (see setupDropdown in main.js) */
 .dropdown.is-invalid .dropdown-toggle {
   border-color: #c0392b;
+}
+
+/* Radios shown as chips, for questions answered with a tap instead of typing.
+   A fieldset so screen readers announce the question (legend) with each option */
+.choice-group {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .field-error {
