@@ -1,39 +1,38 @@
-// Cloudflare Workers config: one Worker (worker.js) serves the home page, the /api routes and the
-// photos; everything else in public/ is served as static assets without running it.
+// indica a wrangler cómo iniciar y publicar patitas en cloudflare.
+// conecta worker.js con la base, el almacenamiento de fotos y los archivos públicos.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "patitas",
-  // The school's own Cloudflare account; pinned so a dev logged into several accounts can't deploy elsewhere
+  // identificador de la cuenta del colegio que aloja el sitio publicado.
   "account_id": "6f7e1f05f009426337df2214d6ce47bf",
   "main": "worker.js",
-  // Served at patitas.iadvaristobulo.workers.dev; no per-version preview URLs, nobody reviews drafts
+  // habilita la dirección patitas.iadvaristobulo.workers.dev. las direcciones de vista previa por versión están desactivadas.
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-11-19",
   "assets": {
     "directory": "public",
     "binding": "ASSETS",
-    // Only these paths run the Worker; CSS, JS, images and /admin/ go straight to the static files
+    // estas rutas pasan por worker.js primero. el navegador recibe los demás archivos directamente desde public/.
     "run_worker_first": ["/", "/api/*", "/fotos/*"]
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "patitas",
-      // Created in the school account (location enam, there is no South America option).
-      // Local dev (`npm run dev`) works with any value here
+      // identificador de la base patitas en la cuenta del colegio. la copia local usa datos separados.
       "database_id": "158f5d79-78cc-41f8-be72-71c26c91b062"
     }
   ],
-  // Photos live in KV, not R2: R2 needs a card on file even for the free plan
+  // kv guarda fotos. PHOTOS es el nombre con el que se accede a esas fotos desde el código.
   "kv_namespaces": [
     {
       "binding": "PHOTOS",
-      // From `npx wrangler kv namespace create patitas-fotos` in the school account
+      // identificador del espacio patitas-fotos dentro de la cuenta del colegio.
       "id": "11fd4aad537a4e0c8c0a13e1964942f6"
     }
   ],
-  // The template is bundled into the Worker as text, since Workers have no disk to read it from
+  // incluye el archivo de la plantilla como texto al preparar el worker.
   "rules": [{ "type": "Text", "globs": ["templates/**/*.html"], "fallthrough": true }],
   "observability": { "enabled": true }
 }

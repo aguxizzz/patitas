@@ -2,11 +2,10 @@ node_modules/
 .env
 .vercel/
 .env*
-# Local D1 database and KV photos that `wrangler dev` keeps on disk
+# base, fotos y variables privadas que usa wrangler en la copia local.
 .wrangler/
 .dev.vars
-# Design notes for the impeccable tool, the original logo file and the one-off photo migration:
-# useful on this machine, not part of the site
+# apuntes de diseño, logo original y script de la migración inicial de fotos, guardados fuera del repositorio.
 .impeccable/
 PRODUCT.md
 patitas_logo.jpg

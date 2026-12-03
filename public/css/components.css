@@ -1,7 +1,6 @@
-/* Reusable pieces used across several sections: buttons, segmented filters, section
-   headings, forms, choice groups, the custom dropdown, the theme toggle, modals and toast. */
+/* estilos de piezas que se repiten, como botones, campos, menús desplegables y avisos. */
 
-/* ---------- Buttons ---------- */
+/* botones */
 
 .btn {
   display: inline-flex;
@@ -39,8 +38,7 @@
   color: var(--accent-text);
 }
 
-/* ---------- Chips ----------
-   A radio inside each label: the species filter and the choice groups in the forms. */
+/* opciones con aspecto de etiqueta. se usan en el filtro de especie y en los formularios. */
 
 .chip {
   display: inline-flex;
@@ -60,7 +58,7 @@
   border-color: var(--accent-text);
 }
 
-/* A chip wraps its own radio, so it can style itself from the radio's state */
+/* cada etiqueta contiene su botón de opción. así su aspecto puede seguir el estado de la opción. */
 .chip:has(input:checked) {
   background: var(--accent);
   border-color: var(--accent);
@@ -72,7 +70,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Section headings ---------- */
+/* títulos y textos introductorios de sección */
 
 .section-title {
   max-width: 640px;
@@ -85,15 +83,14 @@
 }
 
 .section-title p {
-  /* About 70 characters per line at this size, easier to read. rem rather than ch: ch is the
-     width of a "0", wider than an average Figtree letter, so 60ch still fit ~75 characters */
+  /* se limita el ancho del texto para que las líneas sean fáciles de leer. */
   max-width: 38rem;
   margin: 0;
   font-size: 1.05rem;
   color: var(--muted);
 }
 
-/* ---------- Forms ---------- */
+/* formularios */
 
 .form-group {
   margin-bottom: 1rem;
@@ -107,7 +104,7 @@
   color: var(--heading);
 }
 
-/* Shared look for every text field, including the search box and selects outside .form-group */
+/* estilo compartido por campos de texto, búsqueda y listas de selección. */
 .form-group input,
 .form-group textarea,
 .form-group select,
@@ -134,8 +131,7 @@
   resize: vertical;
 }
 
-/* Native validation feedback: only shows once the user typed something invalid,
-   not on an empty form that was just opened */
+/* el navegador aplica estos estilos al detectar un valor inválido con el que la persona ya interactuó. */
 .form-group input:user-invalid,
 .form-group textarea:user-invalid {
   border-color: #c0392b;
@@ -148,9 +144,7 @@
   margin-top: 1.25rem;
 }
 
-/* ---------- Dropdown ----------
-   Custom replacement for <select> (sort order, pet in the adoption form), driven by
-   setupDropdown() in main.js. */
+/* menús desplegables de orden y mascota, controlados por setupDropdown() en main.js. */
 
 
 .dropdown {
@@ -168,7 +162,7 @@
   cursor: pointer;
 }
 
-/* "Elegí una mascota" before anything is picked */
+/* estilo del texto de ayuda antes de seleccionar una mascota. */
 .dropdown-current.is-placeholder {
   color: var(--muted);
 }
@@ -178,7 +172,7 @@
   transition: transform var(--transition);
 }
 
-/* While open the button keeps its focus look, and the chevron flips */
+/* el botón conserva el contorno de foco y la flecha gira al abrirse. */
 .dropdown.is-open .dropdown-toggle {
   border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -188,8 +182,7 @@
   transform: rotate(180deg);
 }
 
-/* The menu is always there, just invisible; the .is-open class (set by main.js) animates it.
-   Closing is a bit faster than opening, and visibility waits for the fade like in the modals */
+/* main.js agrega .is-open para mostrar la lista. al cerrar, visibility espera a que termine el desvanecimiento. */
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -202,7 +195,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  /* The border already draws the edge; a wide shadow on top made it a ghost card */
+  /* borde y sombra de la lista abierta. */
   box-shadow: var(--shadow);
   visibility: hidden;
   opacity: 0;
@@ -218,7 +211,7 @@
   transition: opacity 0.2s ease-out, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
 }
 
-/* Focus lives on the list while it's open; the highlighted option shows where you are instead */
+/* el foco del teclado está en la lista. el resaltado indica qué opción se está recorriendo. */
 .dropdown-menu:focus {
   outline: none;
 }
@@ -236,7 +229,7 @@
   transition: background-color var(--transition);
 }
 
-/* Option under the mouse or reached with the arrow keys */
+/* opción recorrida con el puntero o con el teclado. */
 .dropdown-menu li.is-active {
   background: var(--accent-soft);
 }
@@ -246,7 +239,7 @@
   color: var(--accent-text);
 }
 
-/* The check only shows on the picked option */
+/* la marca señala la opción elegida. */
 .dropdown-menu li .icon {
   opacity: 0;
 }
@@ -255,13 +248,12 @@
   opacity: 1;
 }
 
-/* Required dropdown left empty on submit (see setupDropdown in main.js) */
+/* estado de error cuando falta elegir una mascota al enviar. */
 .dropdown.is-invalid .dropdown-toggle {
   border-color: #c0392b;
 }
 
-/* Radios shown as chips, for questions answered with a tap instead of typing.
-   A fieldset so screen readers announce the question (legend) with each option */
+/* opciones que se contestan con un toque. <fieldset> agrupa las respuestas bajo la pregunta de <legend>. */
 .choice-group {
   margin: 0 0 1rem;
   padding: 0;
@@ -288,7 +280,7 @@
   color: #c0392b;
 }
 
-/* ---------- Icon button (theme toggle, modal close) ---------- */
+/* botones con icono para cambiar de tema o cerrar una ventana */
 
 .icon-btn {
   display: grid;
@@ -309,7 +301,7 @@
   color: var(--accent-text);
 }
 
-/* The toggle label holds both icons; the checkbox state decides which one shows */
+/* la etiqueta contiene los dos iconos. la casilla indica cuál mostrar. */
 .theme-toggle .icon-sun,
 #theme-toggle:checked + .theme-toggle .icon-moon {
   display: none;
@@ -324,9 +316,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Modals ----------
-   Each modal is hidden until its id is in the URL (#adopcion, #suscripcion...),
-   so opening one is just a link and closing it is a link to a fragment that doesn't exist. */
+/* ventanas superpuestas. :target muestra la que coincide con el fragmento de la dirección, como #adopcion. */
 
 .modal {
   position: fixed;
@@ -335,8 +325,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  /* Hidden with visibility instead of display: none, so closing can fade out too.
-     The visibility switch waits until the fade ends (0.2s delay), otherwise it would vanish at once */
+  /* visibility espera al final de la transición al cerrar. así se alcanza a ver cómo desaparece la ventana. */
   visibility: hidden;
   opacity: 0;
   transition: opacity 0.2s ease, visibility 0s linear 0.2s;
@@ -345,11 +334,11 @@
 .modal:target {
   visibility: visible;
   opacity: 1;
-  /* Opening: visible right away, then fade in */
+  /* al abrir, la ventana se hace visible mientras aumenta su opacidad. */
   transition: opacity 0.2s ease, visibility 0s;
 }
 
-/* Full-screen link behind the panel: clicking outside the panel closes the modal */
+/* el enlace que cubre el fondo permite cerrar la ventana al tocar afuera. */
 .modal-backdrop {
   position: absolute;
   inset: 0;
@@ -365,7 +354,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
-  /* Closed position: a bit lower and smaller. It slides back down here while the modal fades out */
+  /* posición y tamaño iniciales del cuadro que aparece sobre la página. */
   transform: translateY(16px) scale(0.98);
   transition: transform 0.2s ease-in;
 }
@@ -376,7 +365,7 @@
 }
 
 .modal-panel h3 {
-  /* Leaves room for the close button in the corner */
+  /* espacio reservado para el botón de cerrar. */
   padding-right: 3rem;
   font-size: 1.5rem;
 }
@@ -391,7 +380,7 @@
   right: 1.25rem;
 }
 
-/* ---------- Toast ---------- */
+/* avisos breves al pie de la pantalla */
 
 .toast {
   position: fixed;
@@ -410,7 +399,7 @@
   animation: toast-in 0.25s ease-out;
 }
 
-/* Own keyframes: a generic translateY animation would drop the translateX(-50%) centering */
+/* la animación conserva translateX(-50%) para que el aviso siga centrado al subir. */
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -418,16 +407,14 @@
   }
 }
 
-/* ---------- Page scrollbar ----------
-   The native one is hidden in base.css; on desktop main.js adds this one instead (.page-scrollbar).
-   It's a fixed strip on the right edge whose thumb fades in while scrolling or hovering. */
+/* barra de desplazamiento de escritorio creada por main.js. la parte móvil aparece al desplazar o apuntar a la barra. */
 
 .page-scrollbar {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  /* Under modals (50) and the toast (60), over the sticky navbar (20) */
+  /* orden de las capas según z-index. la barra queda entre la navegación y las ventanas. */
   z-index: 40;
   width: 14px;
   opacity: 0;
@@ -440,7 +427,7 @@
   opacity: 1;
 }
 
-/* Nothing to scroll (short page or huge window): no strip at all, so it can't catch clicks */
+/* si todo cabe en la pantalla, se oculta la barra para dejar pasar los clics. */
 .page-scrollbar[hidden] {
   display: none;
 }
@@ -456,7 +443,7 @@
   transition: width 0.15s ease, background-color 0.15s ease;
 }
 
-/* Wider and orange when it's under the pointer, so it's easier to grab */
+/* al acercar el puntero, la parte móvil se ensancha para que sea más fácil agarrarla. */
 .page-scrollbar:hover .page-scrollbar-thumb,
 .page-scrollbar.is-dragging .page-scrollbar-thumb {
   width: 8px;
@@ -467,7 +454,7 @@
   cursor: grabbing;
 }
 
-/* While dragging, text under the pointer shouldn't get selected */
+/* evita seleccionar texto por accidente durante el arrastre. */
 html:has(.page-scrollbar.is-dragging) {
   user-select: none;
 }

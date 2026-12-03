@@ -1,5 +1,5 @@
-// Animals for the panel (login required). GET lists all of them, POST creates one,
-// PATCH ?id= updates one (or just its status, for the "adoptado" switch), DELETE ?id= removes it.
+// recibe las solicitudes del panel sobre animales. hace falta iniciar sesión.
+// GET lista, POST crea, PATCH ?id= edita por identificador y DELETE ?id= borra el registro indicado.
 
 import { sql, insert, update } from '../lib/db.js';
 import { json, error, readJson } from '../lib/http.js';
@@ -7,7 +7,7 @@ import { currentUser } from '../lib/auth.js';
 import { validateAnimal, today } from '../lib/models.js';
 import { deletePhoto } from '../lib/storage.js';
 
-/** adopted_on follows the status: set the first time it's marked adopted, cleared if it goes back. */
+/** adopted_on conserva la fecha de adopción. si el animal vuelve a estar disponible, la fecha se borra. */
 function adoptedOn(status, previous) {
   if (status !== 'adoptado') return null;
   return previous ?? today();
@@ -21,7 +21,7 @@ export default {
     const method = request.method;
 
     if (method === 'GET') {
-      // Available first (newest on top), then adopted, newest adoption on top
+      // primero aparecen los disponibles y después los adoptados, con las adopciones más recientes arriba.
       const animals = await sql`
         select * from animals
         order by status = 'adoptado', adopted_on desc nulls first, created_at desc`;
@@ -44,7 +44,7 @@ export default {
     if (method === 'PATCH') {
       const body = await readJson(request);
 
-      // Quick status change from the list, without sending the whole animal
+      // el interruptor de la lista envía solo el estado. la ficha completa se edita en el formulario.
       if (body && Object.keys(body).length === 1 && 'status' in body) {
         if (!['disponible', 'adoptado'].includes(body.status)) return error('Estado inválido');
         const animal = await update('animals', id, {
@@ -61,7 +61,7 @@ export default {
         born_on: data.born_on ?? current.born_on,
         adopted_on: adoptedOn(data.status, current.adopted_on),
       });
-      // The old photo is only removed once the new one is saved, so a failed save never leaves it without one
+      // se borra la foto anterior después de guardar la ficha con la nueva.
       if (current.photo_url !== animal.photo_url) await deletePhoto(current.photo_url);
       return json({ animal });
     }

@@ -1,14 +1,15 @@
-/* Panel-only layout: login card, top bar, tabs, the item lists and the full-height form sheets.
-   Colors, buttons, chips and fields come from the site's variables.css and components.css. */
+/*
+  estilos del panel de administración, desde el ingreso hasta las listas y formularios.
+  toma los colores y controles compartidos de variables.css y components.css.
+*/
 
-/* The panel toggles whole views with the hidden attribute; several of them set display themselves */
+/* hidden oculta pantallas completas aunque sus estilos tengan una regla display. */
 [hidden] {
   display: none !important;
 }
 
 body {
-  /* Width of the panel's column, shared by the top bar and the content so their edges line up.
-     Wide enough for three cards per row on a laptop, four on big monitors */
+  /* la barra y el contenido comparten el mismo ancho para que sus bordes queden alineados. */
   --page: min(1320px, 100% - 2.5rem);
   background: var(--bg);
 }
@@ -23,7 +24,7 @@ body {
   width: 100%;
 }
 
-/* ---------- Login ---------- */
+/* formulario de ingreso */
 
 .login {
   display: grid;
@@ -59,7 +60,7 @@ body {
   color: var(--muted);
 }
 
-/* Error or info line inside a form */
+/* mensaje breve dentro de un formulario. */
 .form-message {
   margin: 0 0 1rem;
   padding: 0.65rem 0.85rem;
@@ -70,7 +71,7 @@ body {
   font-weight: 600;
 }
 
-/* ---------- Top bar ---------- */
+/* barra superior del panel */
 
 .admin-bar {
   position: sticky;
@@ -129,10 +130,9 @@ body {
   height: 1em;
 }
 
-/* ---------- Content ---------- */
+/* contenido y pestañas */
 
-/* Phones get one column of rows; from tablets up the rows become cards in a grid (see
-   .item-list), so the switch never ends up far from the name it belongs to */
+/* las listas pasan de una columna a una cuadrícula cuando hay espacio para más tarjetas. */
 .admin-main {
   width: var(--page);
   margin-inline: auto;
@@ -144,7 +144,7 @@ body {
   color: var(--muted);
 }
 
-/* Segmented control (Animales / Ventas / Ajustes), same idea as the species filter on the site */
+/* las opciones animales, ventas y ajustes forman un solo control visual. */
 .tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -174,8 +174,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Phones: tabs on top, full-width "Agregar" under them. From 700px: one row, tabs on the left
-   and the button on the right, both at their natural width */
+/* en celulares, «agregar» queda debajo de las pestañas. desde 700 píxeles entra junto a ellas. */
 .toolbar {
   display: grid;
   gap: 1.5rem;
@@ -208,7 +207,7 @@ body {
   font-weight: 600;
 }
 
-/* The settings form: one card, as wide as a comfortable phone field */
+/* el formulario de ajustes limita su ancho para que sea cómodo leer y completar los campos. */
 .settings-card {
   max-width: 32rem;
   padding: 1.5rem;
@@ -232,9 +231,9 @@ body {
   text-align: center;
 }
 
-/* ---------- Item rows ---------- */
+/* listas de animales y ventas */
 
-/* Cards fill as many 340px columns as fit: one on phones, two on tablets, three on laptops */
+/* la cuadrícula agrega tantas columnas de 340 píxeles como entren. */
 .item-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
@@ -250,8 +249,10 @@ body {
   }
 }
 
-/* Each card measures its own width, so the layout below depends on the card and not on the
-   screen: a phone and a tablet with two narrow columns get the same compact version */
+/*
+  las reglas de cada tarjeta dependen del espacio que tiene la tarjeta.
+  así una columna angosta de tableta usa la misma distribución que un celular.
+*/
 .item {
   container-type: inline-size;
   border: 1px solid var(--border);
@@ -275,13 +276,13 @@ body {
   object-fit: cover;
 }
 
-/* Hidden sales look switched off, so the list shows at a glance what's live */
+/* los avisos de venta ocultos se atenúan para distinguirlos de los visibles. */
 .item.is-off .item-photo,
 .item.is-off .item-text {
   opacity: 0.55;
 }
 
-/* min-width: 0 lets long names ellipsize instead of pushing the buttons out */
+/* min-width: 0 permite recortar un nombre largo con puntos suspensivos y dejar espacio a los botones. */
 .item-text {
   min-width: 0;
 }
@@ -314,7 +315,7 @@ body {
   font-size: 0.9rem;
 }
 
-/* On-off switch drawn on a checkbox; the label text under it says what it turns on */
+/* la casilla se dibuja como interruptor. el texto explica qué activa. */
 .switch {
   display: grid;
   justify-items: center;
@@ -363,9 +364,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Narrow cards (phones, two columns on a tablet): in one line the name got cut at "Nube ..."
-   and the age wrapped, so the photo spans two lines, name and age go on the first and the
-   switch and "Editar" under them */
+/* en fichas angostas la foto ocupa dos líneas. el nombre y la edad van arriba, y los controles abajo. */
 @container (max-width: 400px) {
   .item-body {
     grid-template-columns: 72px 1fr;
@@ -393,7 +392,7 @@ body {
     justify-content: space-between;
   }
 
-  /* Label beside the switch instead of under it, to keep the second line short */
+  /* el texto se pone al lado del interruptor para ahorrar altura. */
   .switch {
     display: flex;
     gap: 0.45rem;
@@ -405,9 +404,10 @@ body {
   }
 }
 
-/* ---------- Form sheets ----------
-   Native <dialog>: full screen on phones, a centered panel on bigger screens. Header and footer
-   stay put while the fields scroll, so "Guardar" is always in reach of the thumb. */
+/*
+  los formularios usan <dialog>. en celular ocupan la pantalla y en escritorio se centran.
+  solo se desplazan los campos, así el botón de guardar queda visible.
+*/
 
 .sheet {
   width: 100%;
@@ -416,7 +416,7 @@ body {
   max-height: 100%;
   margin: 0;
   padding: 0;
-  /* Only .sheet-body scrolls; the dialog's own scroll added a second set of scrollbars */
+  /* .sheet-body concentra el desplazamiento del formulario en una sola zona. */
   overflow: hidden;
   border: 0;
   background: var(--surface);
@@ -460,7 +460,7 @@ body {
 
 .sheet-footer {
   border-top: 1px solid var(--border);
-  /* Keeps the buttons above the iPhone home bar */
+  /* reserva la zona inferior donde algunos celulares tienen la barra de gestos. */
   padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
 }
 
@@ -483,7 +483,7 @@ body {
   }
 }
 
-/* Fieldsets reuse .form-group spacing; the browser's border and legend padding go */
+/* <fieldset> agrupa opciones relacionadas. se elimina su borde predeterminado para seguir el estilo común. */
 fieldset.form-group {
   margin-inline: 0;
   padding: 0;
@@ -504,7 +504,7 @@ fieldset.form-group legend {
   gap: 0.5rem;
 }
 
-/* Bigger tap targets than the site's filter chips */
+/* las opciones dejan espacio para tocarlas con el dedo. */
 .chip-row .chip {
   padding: 0.6rem 1rem;
 }
@@ -536,7 +536,7 @@ fieldset.form-group legend {
   accent-color: var(--accent-text);
 }
 
-/* ----- Photo picker ----- */
+/* selector de fotos */
 
 .photo-field {
   display: grid;
@@ -546,7 +546,7 @@ fieldset.form-group legend {
   margin-bottom: 1.25rem;
 }
 
-/* Same 5:4 frame as the cards on the site, so they see how the photo will be cropped */
+/* la vista previa usa la misma proporción 5:4 que la página pública para anticipar el recorte. */
 .photo-preview {
   display: grid;
   place-items: center;
@@ -591,7 +591,7 @@ fieldset.form-group legend {
   background: #fdecea;
 }
 
-/* Second step of the delete: solid red so the confirmation can't be missed */
+/* el botón se vuelve rojo al pedir confirmación de borrado. */
 .btn-danger.is-confirming {
   background: #b3261e;
   color: #fff;

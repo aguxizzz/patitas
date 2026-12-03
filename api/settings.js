@@ -1,12 +1,12 @@
-// Site settings for the panel's "Ajustes" tab (login required): GET returns them, PATCH saves them.
-// Stored as key/value rows in the settings table; the public page reads them in api/page.js.
+// atiende la pestaña «ajustes» del panel. GET consulta los valores y PATCH los guarda.
+// settings tiene una fila por ajuste. api/page.js lee esos valores al armar la página pública.
 
 import { sql } from '../lib/db.js';
 import { json, error, readJson } from '../lib/http.js';
 import { currentUser } from '../lib/auth.js';
 import { validateSettings } from '../lib/models.js';
 
-/** All rows as one object, { whatsapp: '549...', mercadopago: 'patitas.adv' }, with '' for the ones never saved. */
+/** reúne los ajustes en un objeto y usa '' para los que todavía no se guardaron. */
 async function readSettings() {
   const rows = await sql`select key, value from settings`;
   return { whatsapp: '', mercadopago: '', ...Object.fromEntries(rows.map((row) => [row.key, row.value])) };
@@ -21,7 +21,7 @@ export default {
     if (request.method === 'PATCH') {
       const { data, error: message } = validateSettings(await readJson(request));
       if (message) return error(message);
-      // Upsert each key, so the first save creates the row and later ones overwrite it
+      // el primer guardado crea la fila. si ya existe, se reemplaza su valor.
       for (const [key, value] of Object.entries(data)) {
         await sql`
           insert into settings (key, value) values (${key}, ${value})

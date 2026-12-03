@@ -1,5 +1,5 @@
-// Panel logic: login, the animal and sale lists, their add/edit forms, quick switches
-// (adopted / visible), photo uploads and the settings tab. All data goes through the /api/* functions.
+// controla el panel que se abre en /admin/. maneja el ingreso, las listas, los formularios y las fotos.
+// usa /api/ para leer y guardar datos en el servidor.
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -10,11 +10,11 @@ const toast = $('#toast');
 let animals = [];
 let sales = [];
 
-// ---------- API ----------
+// comunicación con el servidor
 
 /**
- * Calls one of our endpoints and returns the parsed JSON. Throws an Error with the server's
- * message on failure; a 401 (session expired) also sends the user back to the login screen.
+ * envía una solicitud y devuelve la respuesta como datos de javascript.
+ * si el servidor devuelve 401, vuelve a mostrar el formulario de ingreso.
  */
 async function api(path, { method = 'GET', body } = {}) {
   const response = await fetch(path, {
@@ -28,7 +28,7 @@ async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-// ---------- Small helpers ----------
+// utilidades para mensajes, textos y fechas
 
 let toastTimer;
 function showToast(message) {
@@ -38,7 +38,7 @@ function showToast(message) {
   toastTimer = setTimeout(() => (toast.hidden = true), 2800);
 }
 
-/** Text safe for innerHTML, attributes included. Everything shown from the database goes through this. */
+/** prepara texto para colocarlo en innerHTML, incluso dentro de un atributo, sin que se interprete como etiquetas. */
 function escape(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -47,7 +47,7 @@ function escape(value) {
     .replaceAll('"', '&quot;');
 }
 
-/** Whole months from a 'YYYY-MM-DD' birth date to today (same rule as lib/models.js). */
+/** meses completos desde la fecha de nacimiento, con la misma regla que lib/models.js. */
 function ageInMonths(born) {
   const [by, bm, bd] = born.slice(0, 10).split('-').map(Number);
   const now = new Date();
@@ -56,7 +56,7 @@ function ageInMonths(born) {
   return Math.max(0, months);
 }
 
-/** The age as the form shows it: months under a year, whole years after that. */
+/** el formulario usa meses antes del primer año y años completos a partir de entonces. */
 function ageParts(born) {
   const months = ageInMonths(born);
   return months < 12 ? { amount: months, unit: 'meses' } : { amount: Math.floor(months / 12), unit: 'años' };
@@ -68,20 +68,20 @@ function ageText(born) {
   return amount === 1 ? '1 año' : `${amount} años`;
 }
 
-/** "6 dic" from '2026-12-06', for the sale rows. */
+/** convierte la fecha de una venta en un texto corto, como «6 dic». */
 function shortDate(date) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(`${date.slice(0, 10)}T12:00:00Z`));
 }
 
 function todayIso() {
-  // en-CA formats as YYYY-MM-DD, the same shape the dates come in
+  // en-CA produce el formato YYYY-MM-DD, igual al que llega desde la base.
   return new Intl.DateTimeFormat('en-CA').format(new Date());
 }
 
 const SPECIES = { perro: 'Perro', gato: 'Gato' };
 
-// ---------- Views ----------
+// pantallas y pestañas
 
 function showLogin() {
   panelView.hidden = true;
@@ -96,17 +96,17 @@ async function showPanel(user) {
   await Promise.all([loadAnimals(), loadSales(), loadSettings()]);
 }
 
-// Tabs: the checked radio decides which section and which "Agregar" button are visible
+// la opción marcada decide qué sección y qué botón «agregar» se muestran.
 document.querySelectorAll('input[name="tab"]').forEach((radio) => {
   radio.addEventListener('change', () => {
     $('#animals-tab').hidden = $('#new-animal').hidden = radio.value !== 'animals';
     $('#sales-tab').hidden = $('#new-sale').hidden = radio.value !== 'sales';
-    // Settings has nothing to add, so neither "Agregar" button shows there
+    // en «ajustes» se editan los valores en el mismo lugar. los botones «agregar» quedan ocultos.
     $('#settings-tab').hidden = radio.value !== 'settings';
   });
 });
 
-// ---------- Login ----------
+// inicio y cierre de sesión
 
 $('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -136,13 +136,13 @@ $('#logout').addEventListener('click', async () => {
   showLogin();
 });
 
-// ---------- Lists ----------
+// listas de animales y ventas
 
-/** One row: photo, name, a detail line, an on/off switch and the edit button. */
+/** arma una ficha de la lista con foto, nombre, detalle, interruptor y botón para editar. */
 function row({ id, kind, photo, title, detail, switchLabel, switchOn, off }) {
   const li = document.createElement('li');
   li.className = `item${off ? ' is-off' : ''}`;
-  // The grid lives on an inner div because the li is the container its own width is measured on (admin.css)
+  // el <li> permite medir el ancho disponible. la cuadrícula de admin.css vive en el <div> interior.
   li.innerHTML = `<div class="item-body">
     ${photo ? `<img class="item-photo" src="${escape(photo)}" alt="">` : '<span class="item-photo"></span>'}
     <div class="item-text">
@@ -192,7 +192,7 @@ function renderSales() {
       kind: 'sale',
       photo: sale.photo_url,
       title: sale.title,
-      // Past sales are already off the site, whatever the switch says
+      // el sitio oculta las ventas pasadas por fecha, aunque su interruptor siga activo.
       detail: past ? `${when} · ya pasó` : [when, sale.price].filter(Boolean).join(' · '),
       switchLabel: 'Visible',
       switchOn: sale.visible,
@@ -212,11 +212,11 @@ async function loadSales() {
   renderSales();
 }
 
-// ---------- Settings ----------
+// ajustes del sitio
 
 const settingsForm = $('#settings-form');
 
-/** '5493755620215' back to '3755 620215', the way they'd write it on a flyer. */
+/** quita el prefijo 549 para mostrar el número con característica en el formulario. */
 function localPhone(number) {
   const digits = number.replace(/^549/, '');
   return digits ? `${digits.slice(0, 4)} ${digits.slice(4)}` : '';
@@ -240,11 +240,11 @@ settingsForm.addEventListener('submit', async (event) => {
   button.disabled = true;
 
   try {
-    // Both fields go every time: the API treats a missing or empty one as erased
+    // se envían los dos campos. para el servidor, dejar uno vacío equivale a borrarlo.
     const body = { whatsapp: settingsForm.whatsapp.value, mercadopago: settingsForm.mercadopago.value };
     const { settings } = await api('/api/settings', { method: 'PATCH', body });
     fillSettings(settings);
-    // The one case worth spelling out: with no number, the site's forms fall back to Instagram
+    // se avisa que los formularios públicos indican contactar por instagram si el número queda vacío.
     showToast(settings.whatsapp ? 'Ajustes guardados' : 'Guardado. Sin número, los formularios mandan a Instagram');
   } catch (cause) {
     message.textContent = cause.message;
@@ -254,8 +254,8 @@ settingsForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Quick switches in the rows. The list re-renders after saving, which moves an animal
-// between "En adopción" and "Adoptados"
+// los interruptores guardan un cambio sin abrir el formulario.
+// al refrescar la lista, un animal puede pasar de «en adopción» a «adoptados», o al revés.
 document.addEventListener('change', async (event) => {
   const toggle = event.target.closest('[data-toggle]');
   if (!toggle) return;
@@ -276,21 +276,21 @@ document.addEventListener('change', async (event) => {
       showToast(sale.visible ? 'La venta se muestra en el sitio' : 'La venta quedó oculta');
     }
   } catch (cause) {
-    // Put the switch back where it was, since the change didn't save
+    // si falla el guardado, el interruptor vuelve a su estado anterior.
     toggle.checked = !toggle.checked;
     toggle.disabled = false;
     showToast(cause.message);
   }
 });
 
-// ---------- Forms ----------
+// formularios de alta y edición
 
 const forms = {
   animal: { dialog: $('#animal-dialog'), form: $('#animal-form'), endpoint: '/api/animals' },
   sale: { dialog: $('#sale-dialog'), form: $('#sale-form'), endpoint: '/api/sales' },
 };
 
-// Which item each form is editing (null = new), and the age it opened with (see keep_age)
+// guarda qué ficha está abierta (null significa nueva) y con qué edad se abrió para calcular keep_age.
 let editing = { animal: null, sale: null };
 let openedAge = null;
 
@@ -337,7 +337,7 @@ function openAnimalForm(animal) {
     form.trait.value = animal.trait;
     form.description.value = animal.description;
     form.status.value = animal.status;
-    // Don't prefill the automatic alt (the name), so the field stays an invitation to describe the photo
+    // si el texto alternativo se completó automáticamente con el nombre, se deja el campo vacío para poder describir la foto.
     form.photo_alt.value = animal.photo_alt === animal.name ? '' : animal.photo_alt;
   } else {
     form.age_unit.value = 'meses';
@@ -383,7 +383,7 @@ document.addEventListener('click', (event) => {
   if (close) close.closest('dialog').close();
 });
 
-/** The animal form's fields as the API expects them. */
+/** reúne los campos del formulario con los nombres que espera api/animals.js. */
 function animalBody(form) {
   const age = `${form.age_amount.value} ${form.age_unit.value}`;
   return {
@@ -392,7 +392,7 @@ function animalBody(form) {
     sex: form.sex.value,
     age_amount: Number(form.age_amount.value),
     age_unit: form.age_unit.value,
-    // Untouched age: keep the stored birth date instead of recomputing it from the rounded number
+    // si la edad quedó igual, se conserva la fecha de nacimiento que ya estaba guardada.
     keep_age: openedAge !== null && age === openedAge,
     breed: form.breed.value,
     trait: form.trait.value,
@@ -417,8 +417,8 @@ function saleBody(form) {
 }
 
 /**
- * Checks the required fields before sending. Returns [message, field to focus] for the first
- * one missing, or null. Radio groups come back as a RadioNodeList, so its first radio gets focus.
+ * devuelve el mensaje y el campo del primer dato obligatorio faltante, o null si están completos.
+ * para un grupo de opciones, el foco va al primer botón de opción.
  */
 function missingField(kind, form) {
   if (kind === 'animal') {
@@ -438,7 +438,7 @@ for (const [kind, { dialog, form, endpoint }] of Object.entries(forms)) {
     if (missing) {
       const [message, field] = missing;
       showFormMessage(form, message);
-      // The message sits at the bottom; jump to the field so they see what to fill in
+      // lleva el foco al campo que falta completar. el mensaje se muestra al pie del formulario.
       field.focus();
       field.closest('.form-group').scrollIntoView({ block: 'center' });
       return;
@@ -464,7 +464,7 @@ for (const [kind, { dialog, form, endpoint }] of Object.entries(forms)) {
     }
   });
 
-  // Delete in two taps: the first arms the button, the second deletes
+  // el primer toque pide confirmación. el segundo borra.
   $('[data-delete]', form).addEventListener('click', async (event) => {
     const button = event.currentTarget;
     if (!button.classList.contains('is-confirming')) {
@@ -485,21 +485,20 @@ for (const [kind, { dialog, form, endpoint }] of Object.entries(forms)) {
     }
   });
 
-  // Any other click in the form disarms a pending delete
+  // un clic en otro lugar del formulario cancela la confirmación pendiente.
   form.addEventListener('click', (event) => {
     if (!event.target.closest('[data-delete]')) resetDelete(form);
   });
 }
 
-// ---------- Photos ----------
+// preparación y subida de fotos
 
-// Phone photos are 3-12 MB; the cards show them at most ~450px wide. 1600px on the long side
-// keeps them sharp on retina screens at a few hundred KB
+// reducir el lado más largo a 1600 píxeles mantiene la nitidez de las tarjetas y ahorra datos al subir la foto.
 const MAX_SIDE = 1600;
 
-/** Shrinks the picked image and re-encodes it as WebP (JPEG where the browser can't make WebP). */
+/** reduce el tamaño y convierte a webp. usa jpeg si el navegador no puede producir webp. */
 async function shrink(file) {
-  // createImageBitmap applies the EXIF rotation, so phone portraits don't come out sideways
+  // createImageBitmap respeta la orientación escrita por la cámara en los datos exif de la foto.
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -510,7 +509,7 @@ async function shrink(file) {
 
   const encode = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.82));
   const webp = await encode('image/webp');
-  // Older Safari silently returns a PNG when asked for WebP; check and fall back
+  // algunas versiones de safari devuelven png al pedir webp. se comprueba el formato y se usa jpeg si hace falta.
   return webp?.type === 'image/webp' ? webp : encode('image/jpeg');
 }
 
@@ -525,12 +524,12 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
 
     picker.classList.add('is-busy');
     label.textContent = 'Subiendo...';
-    // No saving while the photo is on its way, or the animal would be saved with the old one
+    // se bloquea el guardado de la ficha hasta que llegue la ruta de la foto nueva.
     save.disabled = true;
     showFormMessage(form, null);
 
     try {
-      // A file the browser can't decode (HEIC on some Androids, a PDF picked by mistake) fails here
+      // se comprueba si el navegador puede abrir el archivo antes de intentar subirlo.
       const blob = await shrink(file).catch(() => {
         throw new Error('No se pudo leer esa foto, probá con otra');
       });
@@ -548,13 +547,13 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
     } finally {
       picker.classList.remove('is-busy');
       save.disabled = false;
-      // Lets them pick the same file again after an error
+      // vaciar el selector permite volver a elegir el mismo archivo después de un error.
       input.value = '';
     }
   });
 });
 
-// ---------- Start ----------
+// al abrir el panel, consulta si ya hay una sesión
 
 api('/api/session')
   .then(({ user }) => showPanel(user))

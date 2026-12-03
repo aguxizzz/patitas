@@ -1,5 +1,7 @@
-/* Base styles: reset, typography, layout helpers and the reduced-motion rule.
-   Loaded right after variables.css and before components.css / sections.css. */
+/*
+  estilos generales que comparten la página pública y el panel, como tipografía y comportamiento de elementos ocultos.
+  se lee después de variables.css y antes de components.css.
+*/
 
 *,
 *::before,
@@ -7,13 +9,12 @@
   box-sizing: border-box;
 }
 
-/* Figtree has a smaller x-height than most sans fonts, so at 16px it read a step small.
-   Scaling the root (instead of body) keeps every rem-sized label and spacing in proportion */
+/* ajustar el tamaño base mantiene en proporción los textos y las distancias que usan rem. */
 html {
   font-size: 106.25%;
   scroll-behavior: smooth;
   scroll-padding-top: var(--navbar-height);
-  /* No visible scrollbar on the right edge; the page still scrolls with wheel, touch and keys */
+  /* se oculta la barra original del navegador. la rueda, el teclado y los gestos siguen funcionando. */
   scrollbar-width: none;
 }
 
@@ -32,7 +33,7 @@ body {
   transition: background-color var(--transition), color var(--transition);
 }
 
-/* Lock the page scroll while a modal is open */
+/* se detiene el desplazamiento de la página mientras hay una ventana abierta encima. */
 body:has(.modal:target) {
   overflow: hidden;
 }
@@ -46,18 +47,18 @@ h3 {
   line-height: 1.15;
   color: var(--heading);
   text-wrap: balance;
-  /* Slightly wide cut (Archivo's wdth axis) like the logo, with a touch tighter tracking */
+  /* wdth ajusta el ancho de las letras de archivo para acercarlas al estilo del logo. */
   font-stretch: 108%;
   letter-spacing: -0.015em;
 }
 
-/* 800 is heavy at h3 sizes in Archivo; 700 keeps names and card titles from looking bold-on-bold */
+/* peso de los títulos chicos, como los nombres de las tarjetas. */
 h3 {
   font-size: 1.15rem;
   font-weight: 700;
 }
 
-/* pretty avoids a lone word on the last line of any paragraph */
+/* text-wrap: pretty ayuda a evitar una palabra suelta en la última línea. */
 p {
   margin: 0 0 1rem;
   text-wrap: pretty;
@@ -85,14 +86,12 @@ select {
   outline-offset: 2px;
 }
 
-/* The hidden attribute is what main.js toggles; without !important, classes that set
-   display (like .animal-card's flex) would win and the element would stay visible */
+/* main.js oculta elementos con hidden. !important asegura que ese atributo tenga prioridad frente al display de las tarjetas. */
 [hidden] {
   display: none !important;
 }
 
-/* Hides an element visually but keeps it for screen readers and the keyboard.
-   Used on the checkboxes and radios that drive the CSS-only interactions. */
+/* oculta un control a la vista, pero permite usarlo con el teclado y con lectores de pantalla. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -105,13 +104,13 @@ select {
   border: 0;
 }
 
-/* Wide enough for the hero's text column and the puppy to sit side by side */
+/* ancho máximo del contenido compartido por la portada y las otras secciones. */
 .container {
   width: min(1320px, 100% - 2.5rem);
   margin-inline: auto;
 }
 
-/* Icons come from the <svg> sprite at the top of index.html; they take the text color */
+/* los iconos se dibujan a partir de símbolos definidos en el html y toman el color del texto. */
 .icon {
   width: 1.25em;
   height: 1.25em;
@@ -123,7 +122,7 @@ select {
   stroke-linejoin: round;
 }
 
-/* Respect the OS "reduce motion" setting: no modal, dropdown or toast animations */
+/* reduce el movimiento si la persona activó esa preferencia en su dispositivo. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

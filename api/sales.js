@@ -1,5 +1,5 @@
-// Fundraising sales for the panel (login required). Same shape as api/animals.js:
-// GET lists, POST creates, PATCH ?id= updates (or only toggles `visible`), DELETE ?id= removes.
+// recibe las solicitudes del panel sobre ventas solidarias. hace falta iniciar sesión.
+// GET lista, POST crea, PATCH ?id= edita y DELETE ?id= borra una venta por identificador.
 
 import { sql, insert, update } from '../lib/db.js';
 import { json, error, readJson } from '../lib/http.js';
@@ -7,7 +7,7 @@ import { currentUser } from '../lib/auth.js';
 import { validateSale, today } from '../lib/models.js';
 import { deletePhoto } from '../lib/storage.js';
 
-/** SQLite has no booleans and returns `visible` as 1/0; the panel gets true/false like before. */
+/** sqlite guarda visible como 1 o 0. el panel recibe true o false. */
 const withBoolean = (sale) => ({ ...sale, visible: sale.visible === 1 });
 
 export default {
@@ -18,8 +18,8 @@ export default {
     const method = request.method;
 
     if (method === 'GET') {
-      // Upcoming ones first by date, undated after them, past ones at the bottom.
-      // today() is Argentina's date, the same one the public page uses to hide past sales
+      // las ventas pasadas quedan abajo. entre las demás, las fechadas aparecen primero.
+      // today() usa la fecha argentina tanto en el panel como en la página pública.
       const sales = await sql`
         select * from sales
         order by sale_date < ${today()} nulls first, sale_date asc nulls last, created_at desc`;
@@ -40,7 +40,7 @@ export default {
     if (method === 'PATCH') {
       const body = await readJson(request);
 
-      // Show / hide switch from the list
+      // el interruptor de la lista envía solo visible para mostrar u ocultar una venta.
       if (body && Object.keys(body).length === 1 && 'visible' in body) {
         const sale = await update('sales', id, { visible: body.visible === true });
         return json({ sale: withBoolean(sale) });

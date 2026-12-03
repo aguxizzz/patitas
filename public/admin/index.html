@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <!--
-  Patitas admin panel: where the group's owners log in to add, edit and mark animals as adopted,
-  to publish fundraising sales and to set the group's WhatsApp. Static page; admin.js talks to
-  /api/session, /api/animals, /api/sales, /api/settings and /api/upload. Reuses the site's tokens and components, plus admin.css.
+  estructura del panel de patitas. desde aquí se editan animales, ventas y ajustes del sitio.
+  admin.js habla con el servidor y admin.css organiza el panel usando los estilos compartidos del sitio.
 -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Keeps the panel out of search results -->
+  <!-- pide a los buscadores que no incluyan esta página en sus resultados. -->
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ED9A48">
   <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
@@ -25,7 +24,7 @@
 </head>
 <body>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-    <!-- Same pin as the site's logo (templates/index.html), ink in currentColor -->
+    <!-- el pin usa los mismos trazos que el de la página pública y toma el color del texto. -->
     <symbol id="logo-mark" viewBox="48 19.5 54 64.5"><path fill="currentColor" d="M56.24 65.26A26.6 26.6 0 1 1 93.86 65.26L79.12 80H70.98Z"/><path fill="#ED9A48" d="M59.03 62.47A22.65 22.65 0 1 1 91.07 62.47L75.05 78.48Z"/><ellipse fill="currentColor" cx="75" cy="79.5" rx="18.5" ry="4"/><g fill="#1E1C18"><ellipse cx="69.7" cy="38.1" rx="4.95" ry="6.6" transform="rotate(-8 69.7 38.1)"/><ellipse cx="80.3" cy="38.1" rx="4.95" ry="6.6" transform="rotate(8 80.3 38.1)"/><ellipse cx="61.8" cy="46.5" rx="4" ry="5" transform="rotate(-18 61.8 46.5)"/><ellipse cx="88.2" cy="46.5" rx="4" ry="5" transform="rotate(18 88.2 46.5)"/><path d="M75 45.5C80.3 45.5 85.2 50.5 85.2 55C85.2 58.6 83.6 61 80.6 61C78.5 61 77.2 58 75 58C72.8 58 71.5 61 69.4 61C66.4 61 64.8 58.6 64.8 55C64.8 50.5 69.7 45.5 75 45.5Z" transform="matrix(1.1 0 0 1 -7.5 0)"/></g></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
@@ -33,7 +32,7 @@
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
   </svg>
 
-  <!-- ---------- Login ---------- -->
+  <!-- pantalla para iniciar sesión -->
   <main id="login-view" class="login" hidden>
     <form id="login-form" class="login-card" novalidate>
       <svg class="login-logo" aria-hidden="true"><use href="#logo-mark" /></svg>
@@ -52,7 +51,7 @@
     </form>
   </main>
 
-  <!-- ---------- Panel ---------- -->
+  <!-- pantalla de administración que se muestra después de iniciar sesión -->
   <div id="panel-view" hidden>
     <header class="admin-bar">
       <div class="admin-bar-inner">
@@ -70,8 +69,7 @@
     <main class="admin-main">
       <p id="greeting" class="greeting"></p>
 
-      <!-- Tabs plus the matching "Agregar" button: stacked on phones, one row from tablets up.
-           The radio's value picks which list and which button show (admin.js) -->
+      <!-- admin.js usa la opción marcada para elegir la sección y el botón «agregar» que se muestran. -->
       <div class="toolbar">
         <div class="tabs" role="radiogroup" aria-label="Qué querés ver">
           <label class="tab"><input class="visually-hidden" type="radio" name="tab" value="animals" checked> Animales</label>
@@ -107,7 +105,7 @@
           <div class="form-group">
             <label for="settings-whatsapp">WhatsApp del grupo</label>
             <input id="settings-whatsapp" name="whatsapp" type="tel" inputmode="tel" maxlength="30" placeholder="Ej: 3755 620215">
-            <!-- Same rule as "Cómo pedir": 10 digits, so the area code is never ambiguous -->
+            <!-- escribí la característica y el número, sin el 15. el servidor lo prepara para el enlace de whatsapp. -->
             <p class="field-hint">Las solicitudes de adopción y los mensajes de contacto llegan a este número. Escribilo con característica y sin el 15.</p>
           </div>
           <div class="form-group">
@@ -122,7 +120,7 @@
     </main>
   </div>
 
-  <!-- ---------- Animal form ---------- -->
+  <!-- ventana para agregar o editar un animal -->
   <dialog id="animal-dialog" class="sheet" aria-labelledby="animal-title">
     <form id="animal-form" class="sheet-form" novalidate>
       <header class="sheet-header">
@@ -131,7 +129,7 @@
       </header>
 
       <div class="sheet-body">
-        <!-- Picking a file shrinks it in the browser and uploads it right away; the URL goes in photo_url -->
+        <!-- admin.js reduce la foto en el navegador y la sube. photo_url conserva la ruta que devuelve el servidor. -->
         <div class="photo-field">
           <div class="photo-preview" data-preview><span>Sin foto</span></div>
           <label class="btn btn-secondary photo-pick">
@@ -211,13 +209,13 @@
       <footer class="sheet-footer">
         <button class="btn btn-primary" type="submit">Guardar</button>
         <button class="btn btn-secondary" type="button" data-close>Cancelar</button>
-        <!-- Two taps to delete: the first one swaps the label to ask for confirmation -->
+        <!-- el primer toque cambia el texto para pedir confirmación. el segundo confirma el borrado. -->
         <button class="btn btn-danger" type="button" data-delete hidden>Eliminar</button>
       </footer>
     </form>
   </dialog>
 
-  <!-- ---------- Sale form ---------- -->
+  <!-- ventana para agregar o editar una venta solidaria -->
   <dialog id="sale-dialog" class="sheet" aria-labelledby="sale-title">
     <form id="sale-form" class="sheet-form" novalidate>
       <header class="sheet-header">
@@ -255,7 +253,7 @@
         <div class="form-group">
           <label for="sale-order">Cómo pedir</label>
           <input id="sale-order" name="how_to_order" maxlength="160" placeholder="Ej: Por WhatsApp al 3755 123456">
-          <!-- lib/render.js links 10-digit numbers only; "15" makes the area code ambiguous -->
+          <!-- lib/render.js convierte en enlaces los teléfonos que reconoce en este texto. -->
           <p class="field-hint">Los números se convierten en un link a WhatsApp. Escribilos con característica y sin el 15.</p>
         </div>
 

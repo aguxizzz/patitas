@@ -1,7 +1,6 @@
-// Creates a panel user, or resets the password of an existing one. Hashes the password here in Node
-// and writes the row through wrangler, since D1 is only reachable from Cloudflare's side.
-// Usage: npm run user:create -- <username> "<Display name>"            (local database)
-//        npm run user:create -- <username> "<Display name>" --remote   (the deployed one)
+// crea un usuario del panel o cambia su contraseña. calcula la huella en node y la guarda en d1 con wrangler.
+// uso local: npm run user:create -- administrador "administrador"
+// añadí --remote solo para cambiar el usuario del sitio publicado.
 
 import { createInterface } from 'node:readline/promises';
 import { execFileSync } from 'node:child_process';
@@ -23,15 +22,14 @@ if (password.length < 8) {
   process.exit(1);
 }
 
-// wrangler's --command takes plain SQL with no parameters, so text values get their quotes doubled,
-// which is how SQLite escapes them. The hash is only hex, digits and colons
+// wrangler recibe la consulta como texto. duplicar las comillas simples permite guardar nombres que las contienen.
 const quote = (value) => `'${value.replaceAll("'", "''")}'`;
-// Usernames are matched in lowercase at login (api/session.js), so they're stored that way too
+// el inicio de sesión busca nombres de usuario en minúsculas. se guardan del mismo modo.
 const query = `insert into users (username, name, password_hash)
   values (${quote(username.toLowerCase())}, ${quote(name)}, ${quote(await hashPassword(password))})
   on conflict (username) do update set name = excluded.name, password_hash = excluded.password_hash`;
 
-// execFileSync without a shell: the SQL goes as one argument and nothing in it gets interpreted
+// execFileSync pasa la consulta como un argumento entero a wrangler, sin pasar por una shell.
 execFileSync('npx', ['wrangler', 'd1', 'execute', 'patitas', remote ? '--remote' : '--local', '--command', query], {
   stdio: ['ignore', 'ignore', 'inherit'],
 });

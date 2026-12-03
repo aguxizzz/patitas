@@ -1,8 +1,6 @@
--- The six animals that were hardcoded in index.html, so the site looks the same on day one.
--- Inserted oldest first: the site lists them newest first, which keeps the old card order.
--- Ages are relative to today, as the panel would have saved them. Only runs on an empty
--- animals table (the "where not exists" at the end), so running it again never duplicates them.
--- The photos are the group's originals stored in KV under their file name, served at /fotos/.
+-- precarga seis fichas de animales cuando la tabla está vacía.
+-- las fechas de nacimiento se calculan con respecto al día en que se ejecuta el archivo.
+-- las fotos se cargan aparte en kv con el nombre original y se sirven en /fotos/.
 
 insert into animals (name, species, sex, breed, born_on, trait, description, photo_url, photo_alt, created_at)
 select * from (values

@@ -1,12 +1,11 @@
-// Photo upload for the panel (login required). The browser already shrank the photo to a WebP or
-// JPEG (public/admin/admin.js), so it arrives as the raw request body and goes straight to storage.
-// Returns { url } for the animal or sale form to save.
+// recibe fotos que suben las personas con sesión en el panel. admin.js las reduce en el navegador.
+// el servidor guarda los bytes de la imagen y devuelve la dirección que usará la ficha de la venta o del animal.
 
 import { json, error } from '../lib/http.js';
 import { currentUser } from '../lib/auth.js';
 import { savePhoto } from '../lib/storage.js';
 
-// The panel sends ~200-500 KB; anything near this cap is not a photo the panel made
+// el límite de tamaño se mide en bytes. la compresión del panel suele dejar la foto muy por debajo.
 const MAX_BYTES = 3 * 1024 * 1024;
 const TYPES = ['image/webp', 'image/jpeg'];
 

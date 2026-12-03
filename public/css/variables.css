@@ -1,17 +1,16 @@
-/* Design tokens for Patitas v2: colors, type, radii and shadows used by every stylesheet.
-   Colors come from the logo (img/logo.svg): its orange is the accent and its near-black the ink,
-   on warm neutrals (deep green in dark mode). Dark mode only redefines these variables,
-   so components need no theme rules. */
+/*
+  colores, tipos de letra y medidas que se reutilizan en el sitio.
+  las propiedades que empiezan con dos guiones son variables y se leen con var().
+*/
 
 :root {
-  /* Figtree: friendly geometric sans for body text, rounder than Inter without being cute */
+  /* figtree se usa en párrafos y controles. */
   --font-body: 'Figtree', system-ui, sans-serif;
-  /* Archivo: same family as the hero's Archivo Black, so headings and hero read as one voice
-     that echoes the logo's wide, flat-topped lettering */
+  /* archivo se usa en los títulos y comparte familia con la letra gruesa de la portada. */
   --font-heading: 'Archivo', 'Figtree', system-ui, sans-serif;
 
   --bg: #fcfaf7;
-  /* Tinted band behind every other section, so the page has rhythm without cards everywhere */
+  /* fondo con color suave para alternar secciones. */
   --bg-alt: #f6efe6;
   --surface: #ffffff;
   --border: #ebe3d9;
@@ -19,13 +18,13 @@
 
   --text: #2a2622;
   --muted: #6b645b;
-  /* The logo's ink */
+  /* color oscuro tomado del logo. */
   --heading: #1e1c18;
-  /* The logo's orange. It's light (2.3:1 on white), so it's only used as a fill with dark text on it */
+  /* el naranja del logo funciona como fondo con texto oscuro por su contraste. */
   --accent: #ed9a48;
   --accent-hover: #e0852c;
   --accent-soft: #fdf0e1;
-  /* Same hue darkened for text, icons, borders and focus rings: 5.1:1 on white, 4.6:1 on --accent-soft */
+  /* naranja más oscuro para texto, iconos, bordes y contornos de foco sobre fondo claro. */
   --accent-text: #a65a0f;
   --on-accent: #1e1c18;
 
@@ -43,15 +42,16 @@
   --radius-pill: 999px;
 
   --transition: 0.2s ease;
-  /* Used for scroll-padding so anchored sections don't end up under the sticky navbar */
+  /* altura reservada para que los enlaces a secciones no dejen el título detrás de la barra. */
   --navbar-height: 72px;
 
   color-scheme: light;
 }
 
-/* Dark theme: the navbar toggle is a plain checkbox, and :has() lets the root react to it.
-   Deep green instead of near-black on purpose: orange on black is the look of a well-known adult site,
-   and a green base keeps the logo orange without that association. */
+/*
+  :has() detecta la casilla del tema marcada.
+  al redefinir las variables cambian de color todos los elementos que las usan.
+*/
 :root:has(#theme-toggle:checked) {
   --bg: #0b2a22;
   --bg-alt: #0e3128;
@@ -62,10 +62,10 @@
   --text: #ecf5f1;
   --muted: #a8c4b9;
   --heading: #f6fbf9;
-  /* The logo orange has 6.8:1 on the green background, so it stays as is */
+  /* el naranja claro tiene contraste suficiente sobre el fondo verde. */
   --accent: #ed9a48;
   --accent-hover: #f2ad66;
-  /* Orange tint mixed into the green, for chips and focus rings */
+  /* naranja mezclado con el fondo para etiquetas y contornos de foco. */
   --accent-soft: #3a3a22;
   --accent-text: #f2ad66;
   --on-accent: #1e1c18;

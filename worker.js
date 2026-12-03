@@ -1,6 +1,6 @@
-// Entry point of the Cloudflare Worker. wrangler.jsonc only sends "/", "/api/*" and "/fotos/*" here:
-// "/" is the home page rendered from the database, /api/<name> goes to api/<name>.js and
-// /fotos/<key> streams a photo from KV. Anything else falls back to public/.
+// entrada del servidor de patitas. la dirección pedida decide qué código responde.
+// / arma la página pública, /api/ comunica el panel con el servidor y /fotos/ entrega las imágenes guardadas en kv.
+// el resto se busca en public/, que contiene archivos listos para enviar al navegador.
 
 import page from './api/page.js';
 import animals from './api/animals.js';
@@ -20,13 +20,13 @@ export default {
       if (pathname.startsWith('/fotos/')) return await servePhoto(pathname.slice('/fotos/'.length));
 
       const api = pathname.match(/^\/api\/([\w-]+)$/);
-      // hasOwn so a path like /api/toString can't reach a prototype method
+      // Object.hasOwn limita las rutas a las que anotamos en API, incluso si el nombre coincide con un método de javascript.
       if (api && Object.hasOwn(API, api[1])) return await API[api[1]].fetch(request);
       if (api) return new Response('Not found', { status: 404 });
 
       return env.ASSETS.fetch(request);
     } catch (cause) {
-      // Logged to the Worker's logs in the Cloudflare dashboard; the visitor only sees a short message
+      // el detalle queda en los registros de cloudflare. el navegador recibe un mensaje breve.
       console.error(cause);
       return new Response('Error interno', { status: 500 });
     }

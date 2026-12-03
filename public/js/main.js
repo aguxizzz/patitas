@@ -1,17 +1,15 @@
-// Interactive extras for the home page (templates/index.html, cards rendered by api/page.js): search, type/age filters, the custom age slider and sort
-// dropdown, the choice groups in the forms, the saved theme, toast messages and the desktop scrollbar. Modals stay CSS-only (:target);
-// this file only opens/closes them by changing the URL hash.
+// agrega interacción a la página pública de templates/index.html.
+// maneja filtros, formularios, menú, tema, copia del alias y barra de desplazamiento.
 
 const STORAGE_THEME = 'patitas-tema';
-// The group's WhatsApp, where both forms send their message: set in the panel ("Ajustes") and
-// written on <body> by api/page.js, already in wa.me form (549 + area code + number)
+// api/page.js escribe en <body> el número guardado en «ajustes». ambos formularios lo usan para abrir wa.me.
 const WHATSAPP_NUMBER = document.body.dataset.whatsappNumber;
 const TOAST_DURATION = 2500;
-// How long the age thumb takes to glide to the nearest whole year
+// duración del movimiento hasta el año entero más cercano.
 const SNAP_DURATION = 180;
 
 const grid = document.getElementById('animals');
-// Snapshot of the HTML order, which is the "Más recientes" order
+// guarda el orden original de las tarjetas para poder volver a «más recientes».
 const cards = [...grid.querySelectorAll('.animal-card')];
 
 const searchInput = document.getElementById('search');
@@ -22,12 +20,12 @@ const noResults = document.getElementById('no-results');
 const resultsCount = document.getElementById('results-count');
 const clearButton = document.getElementById('clear-filters');
 const themeToggle = document.getElementById('theme-toggle');
-// The pet dropdown inside the adoption modal
+// selector de mascotas dentro de la ventana de adopción.
 const adoptRoot = document.getElementById('adopcion-mascota').closest('.dropdown');
 const toast = document.getElementById('toast');
 
-// ---------- localStorage helpers ----------
-// Private mode or blocked cookies can make localStorage throw, and the page should still work.
+// almacenamiento del tema en localStorage
+// algunos navegadores bloquean el acceso. el tema puede cambiar aunque no se pueda recordar.
 
 function readStorage(key, fallback) {
   try {
@@ -42,20 +40,20 @@ function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Nothing to do: the change just won't survive a reload
+    // si el navegador bloquea el guardado, la preferencia dura hasta recargar.
   }
 }
 
-// ---------- Small helpers ----------
+// utilidades para búsquedas, ventanas y avisos
 
-/** Lowercases and strips accents, so "siames" finds "Siamés". */
+/** pasa a minúsculas y quita tildes para que «siames» también encuentre «siamés». */
 function normalize(text) {
-  // NFD splits "é" into "e" + an accent mark; the range below is those accent marks
+  // NFD separa cada vocal de su tilde. el rango de abajo encuentra las marcas para quitarlas.
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 function closeModal() {
-  // "#cerrar" matches no element, so :target stops matching and the modal hides
+  // #cerrar no apunta a una ventana, así que esta deja de coincidir con :target y se oculta.
   location.hash = 'cerrar';
 }
 
@@ -64,19 +62,19 @@ let toastTimer;
 function showToast(message) {
   toast.textContent = message;
   toast.hidden = false;
-  // Restart the timer so quick consecutive toasts don't hide each other early
+  // cada aviso inicia su propio tiempo en pantalla aunque aparezca enseguida después de otro.
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.hidden = true;
   }, TOAST_DURATION);
 }
 
-// ---------- Filters and sorting ----------
+// filtros y orden de animales
 
 function applyFilters() {
   const query = normalize(searchInput.value);
   const type = document.querySelector('input[name="tipo"]:checked').value;
-  // The slider moves in hundredths so it feels smooth; the filter only cares about whole years
+  // el control se mueve de a centésimas. la comparación solo usa años enteros.
   const maxAge = Math.round(Number(ageInput.value));
   let visibleCount = 0;
 
@@ -87,8 +85,7 @@ function applyFilters() {
   for (const card of cards) {
     const matchesType = type === 'todas' || card.dataset.type === type;
     const matchesAge = Number(card.dataset.age) <= maxAge;
-    // Only the text about the animal (name, breed, age, trait, description): the whole card
-    // would also match the button, so "quiero" or "adoptar" returned every card
+    // se busca en los datos del animal. incluir el texto de los botones haría que «adoptar» coincidiera con todas las tarjetas.
     const matchesQuery = !query || searchText(card).includes(query);
 
     card.hidden = !(matchesType && matchesAge && matchesQuery);
@@ -103,18 +100,17 @@ function applyFilters() {
   const isFiltered = query !== '' || type !== 'todas' || maxAge < AGE_MAX;
   clearButton.hidden = !isFiltered;
 
-  // On phones the grid is a horizontal carousel; without this a filter could leave it
-  // scrolled past the cards that are still visible
+  // al filtrar, el carrusel del celular vuelve al comienzo para mostrar las primeras tarjetas que quedan.
   grid.scrollLeft = 0;
 }
 
-/** Normalized text of the parts of a card that describe the animal. */
+/** reúne el texto de la ficha que se compara con la búsqueda. */
 function searchText(card) {
   const parts = card.querySelectorAll('h3, .animal-header p, .animal-trait, .animal-desc');
   return normalize([...parts].map((el) => el.textContent).join(' '));
 }
 
-/** Back to every animal: empty search, "Todas" and the full age range. Sorting stays as picked. */
+/** restablece los filtros y conserva el orden elegido. */
 function clearFilters() {
   searchInput.value = '';
   document.querySelector('input[name="tipo"][value="todas"]').checked = true;
@@ -127,7 +123,7 @@ document.querySelectorAll('#clear-filters, [data-clear-filters]').forEach((butto
   button.addEventListener('click', clearFilters);
 });
 
-// Current order, changed from the sort dropdown below
+// guarda el orden elegido en el menú.
 let sortValue = 'recientes';
 
 function applySort() {
@@ -135,8 +131,7 @@ function applySort() {
   if (sortValue === 'edad-asc') sorted.sort((a, b) => a.dataset.age - b.dataset.age);
   if (sortValue === 'edad-desc') sorted.sort((a, b) => b.dataset.age - a.dataset.age);
 
-  // append() moves existing nodes, so this reorders the grid without recreating cards
-  // (and, unlike the CSS `order` trick, keeps the tab order in sync with what you see)
+  // append() mueve las tarjetas que ya existen. el orden al recorrerlas con tab coincide con el que se ve.
   grid.append(...sorted);
 }
 
@@ -145,21 +140,21 @@ document.querySelectorAll('input[name="tipo"]').forEach((radio) => {
   radio.addEventListener('change', applyFilters);
 });
 
-// ---------- Age slider ----------
+// control deslizante de edad
 
 const AGE_MIN = Number(ageInput.min);
 const AGE_MAX = Number(ageInput.max);
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let snapFrame;
 
-/** Paints the filled part of the track (Chrome/Safari; Firefox does it alone) and re-filters. */
+/** actualiza el color de la pista en chrome y safari y vuelve a aplicar los filtros. */
 function updateAge() {
   const fill = ((ageInput.value - AGE_MIN) / (AGE_MAX - AGE_MIN)) * 100;
   ageInput.style.setProperty('--fill', `${fill}%`);
   applyFilters();
 }
 
-/** Glides the thumb from where it is to `target` with an ease-out, instead of jumping. */
+/** mueve el control suavemente hacia target, desacelerando al acercarse. */
 function snapAge(target) {
   cancelAnimationFrame(snapFrame);
   const from = Number(ageInput.value);
@@ -169,8 +164,7 @@ function snapAge(target) {
     return;
   }
 
-  // The clock starts on the first frame: its timestamp can be slightly older than
-  // performance.now(), which would make the progress negative and throw the thumb past the target
+  // usa el tiempo del primer cuadro como punto de partida para empezar el movimiento en cero.
   let start;
   const step = (now) => {
     start ??= now;
@@ -183,15 +177,14 @@ function snapAge(target) {
   snapFrame = requestAnimationFrame(step);
 }
 
-// While dragging the thumb follows the pointer freely; 'change' fires on release
+// el control sigue el puntero mientras se arrastra. change se dispara al soltarlo.
 ageInput.addEventListener('input', () => {
   cancelAnimationFrame(snapFrame);
   updateAge();
 });
 ageInput.addEventListener('change', () => snapAge(Math.round(ageInput.value)));
 
-// With step="0.01" the arrow keys would move a hundredth per press, so the keyboard
-// is taken over to move a whole year at a time (with the same glide)
+// las flechas avanzan un año por pulsación en lugar del paso de 0,01 que usa el arrastre.
 const AGE_KEYS = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1 };
 
 ageInput.addEventListener('keydown', (event) => {
@@ -206,15 +199,13 @@ ageInput.addEventListener('keydown', (event) => {
   snapAge(Math.min(AGE_MAX, Math.max(AGE_MIN, target)));
 });
 
-// ---------- Custom dropdowns ----------
-// Used for the sort order and for the pet in the adoption form. Follows the ARIA "listbox"
-// pattern: while open, focus sits on the list and aria-activedescendant tells screen readers
-// which option is highlighted.
+// menús desplegables de orden y mascota
+// al abrirlos, el foco pasa a la lista. aria-activedescendant indica la opción resaltada a los lectores de pantalla.
 
 /**
- * Wires up one .dropdown. `onChange(value)` runs after each pick.
- * If the dropdown has a .dropdown-input, its value goes into the form and its `required`
- * is validated like any field. Returns { setValue } to pick an option from code.
+ * conecta un .dropdown con sus opciones. onChange(value) corre al elegir una de ellas.
+ * .dropdown-input lleva el valor al formulario y permite marcarlo como obligatorio.
+ * setValue permite elegir una opción desde el código, por ejemplo al pulsar el botón de adopción de una tarjeta.
  */
 function setupDropdown(root, onChange) {
   const toggle = root.querySelector('.dropdown-toggle');
@@ -223,7 +214,7 @@ function setupDropdown(root, onChange) {
   const current = root.querySelector('.dropdown-current');
   const input = root.querySelector('.dropdown-input');
   const error = root.parentElement.querySelector('.field-error');
-  // Shown while nothing is picked (only the form dropdown starts empty)
+  // texto inicial cuando todavía no se eligió una mascota.
   const placeholder = current.textContent.trim();
   let activeIndex = 0;
 
@@ -235,7 +226,7 @@ function setupDropdown(root, onChange) {
     if (error) error.hidden = !show;
   }
 
-  /** Highlights an option; out-of-range indexes wrap around (down from the last goes to the first). */
+  /** resalta una opción. al bajar desde la última vuelve a la primera, y al subir desde la primera vuelve a la última. */
   function setActive(index) {
     activeIndex = (index + options.length) % options.length;
     options.forEach((option, i) => option.classList.toggle('is-active', i === activeIndex));
@@ -245,19 +236,19 @@ function setupDropdown(root, onChange) {
   function open() {
     root.classList.add('is-open');
     toggle.setAttribute('aria-expanded', 'true');
-    // Start on the picked option, or the first one if there's none yet
+    // abre en la opción elegida o en la primera si todavía no hay ninguna.
     setActive(Math.max(selectedIndex(), 0));
     menu.focus();
   }
 
-  /** Closes the menu; focus goes back to the button unless the user is already moving elsewhere. */
+  /** cierra la lista. puede devolver el foco al botón, según cómo se haya cerrado. */
   function close(returnFocus = true) {
     root.classList.remove('is-open');
     toggle.setAttribute('aria-expanded', 'false');
     if (returnFocus) toggle.focus();
   }
 
-  /** Picks the option with that value; an unknown value ('' included) goes back to the placeholder. */
+  /** elige por valor. si el valor está vacío o no figura en la lista, restaura el texto inicial. */
   function setValue(value) {
     const picked = options.find((option) => option.dataset.value === value);
     options.forEach((option) => option.setAttribute('aria-selected', option === picked));
@@ -275,7 +266,7 @@ function setupDropdown(root, onChange) {
 
   toggle.addEventListener('click', () => (isOpen() ? close() : open()));
 
-  // Arrow keys on the closed button open the menu, like a native select
+  // las flechas abren la lista desde el botón cerrado.
   toggle.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -290,12 +281,12 @@ function setupDropdown(root, onChange) {
     else if (event.key === 'End') setActive(options.length - 1);
     else if (event.key === 'Enter' || event.key === ' ') choose(options[activeIndex]);
     else if (event.key === 'Escape') {
-      // Inside a modal, Escape should close only the menu, not the modal too
+      // dentro de la ventana de adopción, escape cierra primero la lista.
       event.stopPropagation();
       close();
     } else if (event.key === 'Tab') return close(false);
     else return;
-    // Stops the page from scrolling with the arrows / space
+    // evita que las flechas y el espacio desplacen la página mientras se recorre el menú.
     event.preventDefault();
   });
 
@@ -304,25 +295,24 @@ function setupDropdown(root, onChange) {
     if (option) choose(option);
   });
 
-  // The mouse and the keyboard share one highlight, so they never point at two options
+  // el mouse y el teclado actualizan la misma opción resaltada.
   menu.addEventListener('mousemove', (event) => {
     const option = event.target.closest('[role="option"]');
     if (option) setActive(options.indexOf(option));
   });
 
-  // Clicking anywhere outside closes it without stealing focus from what was clicked
+  // un clic afuera cierra el menú y deja el foco donde hizo clic la persona.
   document.addEventListener('click', (event) => {
     if (isOpen() && !root.contains(event.target)) close(false);
   });
 
   if (input) {
-    // The input is invisible, so the browser's own "fill this field" bubble would point at
-    // nothing: cancel it and mark the dropdown with the message under it instead
+    // como el campo real está oculto, el error se muestra al pie del menú, junto al control que la persona usa.
     input.addEventListener('invalid', (event) => {
       event.preventDefault();
       showError(true);
     });
-    // form.reset() empties the input but not the button's text, so sync it back
+    // form.reset() vacía el valor. se restaura también el texto del botón para que coincida.
     input.form.addEventListener('reset', () => {
       setValue('');
       showError(false);
@@ -340,21 +330,19 @@ setupDropdown(sortDropdown, (value) => {
 
 const adoptDropdown = setupDropdown(adoptRoot);
 
-// ---------- Adoption form ----------
+// selección de mascota para la adopción
 
-// "Quiero adoptarla" buttons leave the pet already chosen in the form
+// los botones de las tarjetas abren el formulario con esa mascota seleccionada.
 document.querySelectorAll('[data-adopt]').forEach((link) => {
   link.addEventListener('click', () => {
     adoptDropdown.setValue(link.dataset.adopt);
   });
 });
 
-// ---------- Forms ----------
-// There's no backend for requests: each form becomes a WhatsApp message to the group, written
-// for the visitor, who only has to tap send. The submit event only fires once the native
-// validation (required, minlength...) passed.
+// envío de los formularios de adopción y contacto
+// después de validar los campos, se arma un mensaje para que la persona lo envíe desde whatsapp.
 
-/** Text of the picked chip in a choice group ("Casa con patio"), lowercased to fit mid-sentence. */
+/** devuelve en minúsculas el texto de la opción marcada para incluirlo en el mensaje. */
 function choiceText(form, name) {
   return form.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim().toLowerCase();
 }
@@ -372,7 +360,7 @@ document.querySelectorAll('form[data-whatsapp]').forEach((form) => {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    // No number saved in the panel yet: point to Instagram instead of opening a broken chat
+    // si el número está vacío, el aviso indica contactar por instagram.
     if (!WHATSAPP_NUMBER) {
       showToast('Por ahora escribinos por Instagram a @patitasadelvalle');
       return;
@@ -381,20 +369,18 @@ document.querySelectorAll('form[data-whatsapp]').forEach((form) => {
     const text = WHATSAPP_MESSAGES[form.dataset.whatsapp](form, new FormData(form));
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
-    // New tab so the page stays open behind it; on phones wa.me hands off to the app.
-    // If a popup blocker eats the tab, go there in this one instead of failing silently
+    // se abre el chat en otra pestaña o en la aplicación. si se bloquea la pestaña, se abre en la actual.
     const tab = window.open(url, '_blank');
     if (tab) tab.opener = null;
     else location.href = url;
 
-    // No reset: if they close WhatsApp without sending, the answers are still here to retry
+    // las respuestas quedan escritas por si la persona vuelve sin enviar el mensaje.
     if (form.closest('.modal')) closeModal();
     showToast('Se abrió WhatsApp con tu mensaje. Solo falta tocar enviar.');
   });
 });
 
-// Choice groups (radios styled as chips): the radios are invisible, so the browser's "pick one"
-// bubble would point at nothing. Cancel it and show the message under the group instead
+// los botones de opción se ven como etiquetas. el mensaje de error se coloca debajo del grupo visible.
 document.querySelectorAll('.choice-group').forEach((group) => {
   const error = group.querySelector('.field-error');
   const radios = group.querySelectorAll('input[type="radio"]');
@@ -412,13 +398,13 @@ document.querySelectorAll('.choice-group').forEach((group) => {
   });
 });
 
-// Escape closes whichever modal is open
+// escape cierra la ventana que esté abierta.
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && document.querySelector('.modal:target')) closeModal();
 });
 
-// ---------- Mobile menu ----------
-// On phones the nav links live in a panel under the navbar; the class on .navbar shows it.
+// menú para pantallas angostas
+// la clase de .navbar controla si el panel de enlaces está abierto.
 
 const navbar = document.querySelector('.navbar');
 const menuToggle = navbar.querySelector('.menu-toggle');
@@ -431,12 +417,12 @@ function setMenu(open) {
 
 menuToggle.addEventListener('click', () => setMenu(!navbar.classList.contains('is-menu-open')));
 
-// Picking a link scrolls to its section, so the panel shouldn't stay open on top of it
+// al elegir una sección, se cierra el menú para dejarla a la vista.
 navbar.querySelectorAll('.nav-links a').forEach((link) => {
   link.addEventListener('click', () => setMenu(false));
 });
 
-// A tap anywhere outside the navbar closes it too
+// tocar fuera de la barra de navegación también cierra el menú.
 document.addEventListener('click', (event) => {
   if (!navbar.contains(event.target)) setMenu(false);
 });
@@ -445,23 +431,23 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setMenu(false);
 });
 
-// ---------- Theme ----------
+// tema claro y oscuro
 
 themeToggle.checked = readStorage(STORAGE_THEME, 'light') === 'dark';
 themeToggle.addEventListener('change', () => {
   writeStorage(STORAGE_THEME, themeToggle.checked ? 'dark' : 'light');
 });
 
-// ---------- Mercado Pago alias ----------
+// copia del alias de mercado pago
 
-// How long the button says "Copiado" before going back to "Copiar"
+// tiempo que el botón muestra «copiado» antes de volver a «copiar».
 const COPIED_DURATION = 1800;
 
-// Only rendered once the owners saved an alias in the panel
+// el botón existe solo si hay un alias guardado en el panel.
 const copyAlias = document.querySelector('.copy-alias');
 let copiedTimer;
 
-// Swaps the button's icon and label in place; the pop itself is the .is-copied animation in sections.css
+// cambia el texto y el icono. .is-copied activa la animación de sections.css.
 function setCopied(copied) {
   copyAlias.classList.toggle('is-copied', copied);
   copyAlias.querySelector('use').setAttribute('href', copied ? '#i-check' : '#i-copy');
@@ -472,14 +458,14 @@ copyAlias?.addEventListener('click', async () => {
   const alias = copyAlias.dataset.alias;
   try {
     await navigator.clipboard.writeText(alias);
-    // Off and on again so a second tap mid-animation replays it instead of doing nothing
+    // se vuelve a aplicar la clase para que otro toque reinicie la animación.
     setCopied(false);
     void copyAlias.offsetWidth;
     setCopied(true);
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => setCopied(false), COPIED_DURATION);
   } catch {
-    // The clipboard API needs https and permission; if it fails, select the alias so a long-press copies it
+    // si el navegador impide copiar al portapapeles, se selecciona el texto para poder copiarlo manualmente.
     const range = document.createRange();
     range.selectNodeContents(document.querySelector('.donate-alias'));
     getSelection().removeAllRanges();
@@ -488,14 +474,14 @@ copyAlias?.addEventListener('click', async () => {
   }
 });
 
-// ---------- Page scrollbar (desktop only) ----------
-// The native scrollbar is hidden in base.css. With a mouse on a wide screen this draws a thin
-// one instead (.page-scrollbar in components.css). It's aria-hidden: keyboard and wheel scrolling still work.
+// barra de desplazamiento para escritorio
+// base.css oculta la barra original. con pantalla ancha y puntero se dibuja .page-scrollbar.
+// el teclado, la rueda y los gestos siguen desplazando la página.
 
 const desktopPointer = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-// Below this the thumb gets hard to grab on very long pages
+// tamaño mínimo de la parte que se arrastra para poder agarrarla en páginas largas.
 const THUMB_MIN = 40;
-// How long the thumb stays after the last scroll before fading out
+// tiempo que queda visible después del último desplazamiento.
 const SCROLLBAR_IDLE = 1200;
 
 const scrollbar = document.createElement('div');
@@ -510,12 +496,12 @@ let dragOffset = null;
 let idleTimer;
 let scrollbarFrame;
 
-// How far the page can scroll; 0 or less means it all fits in the window
+// cantidad de página que queda fuera de la ventana, medida en píxeles.
 function scrollRange() {
   return document.documentElement.scrollHeight - innerHeight;
 }
 
-/** Sizes the thumb to the visible share of the page and places it at the current scroll. */
+/** ajusta el tamaño de la parte móvil a la proporción visible de la página y la ubica según la posición actual. */
 function updateScrollbar() {
   scrollbarFrame = null;
   const range = scrollRange();
@@ -527,12 +513,12 @@ function updateScrollbar() {
   thumb.style.transform = `translateY(${top}px)`;
 }
 
-// Scroll fires many times per frame on some mice; one repaint per frame is enough
+// varios eventos de desplazamiento pueden llegar juntos. se actualiza la barra una vez por cuadro.
 function queueScrollbar() {
   if (!scrollbarFrame) scrollbarFrame = requestAnimationFrame(updateScrollbar);
 }
 
-// Thumb position (px from the top of the window) to page scroll
+// convierte la posición de la parte móvil en una posición dentro de la página.
 function scrollToThumb(top, behavior) {
   const ratio = top / (innerHeight - thumbHeight);
   scrollTo({ top: Math.min(Math.max(ratio, 0), 1) * scrollRange(), behavior });
@@ -547,7 +533,7 @@ function showScrollbar() {
 thumb.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
   event.preventDefault();
-  // Where inside the thumb it was grabbed, so it doesn't jump to put its top under the pointer
+  // guarda el punto donde se agarró la barra, para que no salte al empezar a arrastrar.
   dragOffset = event.clientY - thumb.getBoundingClientRect().top;
   thumb.setPointerCapture(event.pointerId);
   scrollbar.classList.add('is-dragging');
@@ -555,7 +541,7 @@ thumb.addEventListener('pointerdown', (event) => {
 
 thumb.addEventListener('pointermove', (event) => {
   if (dragOffset === null) return;
-  // 'instant' because html has scroll-behavior: smooth, which would make the page lag behind the pointer
+  // instant mueve la página junto al puntero aunque html tenga desplazamiento suave.
   scrollToThumb(event.clientY - dragOffset, 'instant');
 });
 
@@ -567,7 +553,7 @@ function endDrag() {
 thumb.addEventListener('pointerup', endDrag);
 thumb.addEventListener('pointercancel', endDrag);
 
-// A click on the empty track jumps there, centering the thumb on the click
+// al hacer clic en la pista vacía, la parte móvil se centra donde se hizo clic.
 scrollbar.addEventListener('pointerdown', (event) => {
   if (event.target !== scrollbar || event.button !== 0) return;
   scrollToThumb(event.clientY - thumbHeight / 2, prefersReducedMotion.matches ? 'instant' : 'smooth');
@@ -578,10 +564,10 @@ addEventListener('scroll', () => {
   showScrollbar();
 }, { passive: true });
 addEventListener('resize', queueScrollbar);
-// Filtering the grid or opening the FAQ changes the page height without a scroll or resize
+// filtrar animales o abrir una pregunta cambia la altura total y requiere volver a medir la barra.
 new ResizeObserver(queueScrollbar).observe(document.body);
 
-/** Adds or removes the strip when the window crosses the desktop breakpoint or the mouse changes. */
+/** muestra u oculta la barra cuando cambian el ancho disponible o el tipo de puntero. */
 function toggleScrollbar() {
   if (desktopPointer.matches) {
     document.body.append(scrollbar);
@@ -592,7 +578,7 @@ function toggleScrollbar() {
 }
 desktopPointer.addEventListener('change', toggleScrollbar);
 
-// ---------- Initial render ----------
+// aplicación inicial de filtros al cargar la página
 
 updateAge();
 toggleScrollbar();

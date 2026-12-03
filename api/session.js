@@ -1,6 +1,5 @@
-// Login for the panel. GET says who is logged in, POST logs in with username and password,
-// DELETE logs out. The session itself is a signed cookie (lib/auth.js), and login attempts
-// are capped per IP (lib/login-limit.js).
+// controla el acceso al panel. GET consulta la sesión, POST comprueba usuario y contraseña y DELETE cierra la sesión.
+// lib/auth.js firma la cookie de sesión y lib/login-limit.js cuenta los intentos por dirección ip.
 
 import { sql } from '../lib/db.js';
 import { json, error, readJson } from '../lib/http.js';
@@ -8,7 +7,7 @@ import { currentUser, sessionCookie, clearedCookie } from '../lib/auth.js';
 import { checkPassword } from '../lib/password.js';
 import { MAX_ATTEMPTS, clientIp, minutesLocked, recordAttempt, clearAttempts } from '../lib/login-limit.js';
 
-/** 429 with the wait in words for the form, and in seconds for anything reading Retry-After. */
+/** el código 429 indica que toca esperar. Retry-After expresa la misma espera en segundos. */
 function tooMany(minutes) {
   const wait = minutes === 1 ? '1 minuto' : `${minutes} minutos`;
   return json({ error: `Demasiados intentos. Probá de nuevo en ${wait}` }, 429, { 'Retry-After': String(minutes * 60) });
@@ -30,14 +29,13 @@ export default {
       const ip = clientIp(request);
       const locked = await minutesLocked(ip);
       if (locked) return tooMany(locked);
-      // Recorded first and counted again: several requests fired at once all pass the check above,
-      // but only the first few fit under the cap once each one is in the table
+      // se vuelve a contar después de registrar el intento para aplicar el límite también a solicitudes simultáneas.
       await recordAttempt(ip);
       const raced = await minutesLocked(ip, MAX_ATTEMPTS);
       if (raced) return tooMany(raced);
 
       const [user] = await sql`select id, username, name, password_hash from users where username = ${username}`;
-      // Same message for a wrong user and a wrong password, so the form doesn't reveal which usernames exist
+      // el mismo mensaje para ambos errores evita revelar cuáles nombres de usuario existen.
       if (!user || !(await checkPassword(password, user.password_hash))) {
         return error('Usuario o contraseña incorrectos', 401);
       }
