@@ -1,9 +1,0 @@
-# Only the site goes to Vercel: public/, templates/, api/, lib/ and the config files.
-# Local secrets, design leftovers and the setup scripts stay on this machine.
-.env*
-node_modules
-PRODUCT.md
-patitas_logo.jpg
-.impeccable
-scripts
-db
