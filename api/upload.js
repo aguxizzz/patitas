@@ -6,7 +6,7 @@ import { json, error } from '../lib/http.js';
 import { currentUser } from '../lib/auth.js';
 import { savePhoto } from '../lib/storage.js';
 
-// The panel sends ~200-500 KB. Vercel rejects bodies over 4.5 MB anyway; this keeps it well under
+// The panel sends ~200-500 KB; anything near this cap is not a photo the panel made
 const MAX_BYTES = 3 * 1024 * 1024;
 const TYPES = ['image/webp', 'image/jpeg'];
 

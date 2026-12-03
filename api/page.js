@@ -1,9 +1,7 @@
-// The public home page. vercel.json rewrites "/" here: it reads templates/index.html, fills the
-// <!-- @... --> markers with the animals and sales from the database (plus the "Ajustes" values), and lets Vercel's CDN cache
-// the result for a few seconds so most visits never wait on the database.
+// The public home page. worker.js sends "/" here: it fills the <!-- @... --> markers of
+// templates/index.html with the animals and sales from the database (plus the "Ajustes" values).
 
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import template from '../templates/index.html';
 import { sql } from '../lib/db.js';
 import { today, ageYears } from '../lib/models.js';
 import { animalCard, adoptOption, adoptedItem, saleCard, escape } from '../lib/render.js';
@@ -11,13 +9,8 @@ import { animalCard, adoptOption, adoptedItem, saleCard, escape } from '../lib/r
 // How many adopted animals the "Ya encontraron casa" strip shows, newest first
 const ADOPTED_SHOWN = 12;
 
-let template;
-
 export default {
   async fetch() {
-    // Read once per instance; the file only changes with a new deploy
-    template ??= await readFile(path.join(process.cwd(), 'templates', 'index.html'), 'utf8');
-
     const [available, adopted, sales, settingRows] = await Promise.all([
       sql`select * from animals where status = 'disponible' order by created_at desc`,
       sql`select * from animals where status = 'adoptado'
@@ -56,11 +49,9 @@ export default {
     return new Response(html, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        // The CDN serves the cached page for 10s, then keeps serving it while it fetches a fresh one
-        // in the background. Changes from the panel show up within seconds, and a sleeping Neon
-        // database almost never makes a visitor wait
-        'Cache-Control': 'public, max-age=0, must-revalidate',
-        'CDN-Cache-Control': 'public, s-maxage=10, stale-while-revalidate=86400',
+        // Built on every visit: D1 answers in a few ms and never goes to sleep,
+        // so changes from the panel show up on the next reload without any cache to wait on
+        'Cache-Control': 'no-cache',
       },
     });
   },

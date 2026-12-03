@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local work (`npm run dev` reads it). In production this is a Worker secret:
+# npx wrangler secret put SESSION_SECRET
+
+# Signs the login cookie. Any random string of 32+ characters: openssl rand -base64 32
+SESSION_SECRET=

@@ -25,7 +25,7 @@ export default {
       for (const [key, value] of Object.entries(data)) {
         await sql`
           insert into settings (key, value) values (${key}, ${value})
-          on conflict (key) do update set value = excluded.value, updated_at = now()`;
+          on conflict (key) do update set value = excluded.value, updated_at = datetime('now')`;
       }
       return json({ settings: await readSettings() });
     }

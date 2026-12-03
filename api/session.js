@@ -4,7 +4,8 @@
 
 import { sql } from '../lib/db.js';
 import { json, error, readJson } from '../lib/http.js';
-import { currentUser, checkPassword, sessionCookie, clearedCookie } from '../lib/auth.js';
+import { currentUser, sessionCookie, clearedCookie } from '../lib/auth.js';
+import { checkPassword } from '../lib/password.js';
 import { MAX_ATTEMPTS, clientIp, minutesLocked, recordAttempt, clearAttempts } from '../lib/login-limit.js';
 
 /** 429 with the wait in words for the form, and in seconds for anything reading Retry-After. */
