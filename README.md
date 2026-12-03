@@ -66,7 +66,21 @@ Todo está en **una sola cuenta de Cloudflare**, la del colegio (se entra con el
 
 Las tres se ven en el panel de Cloudflare (https://dash.cloudflare.com) en "Workers & Pages", "D1" y "KV". Los identificadores de cada una están en `wrangler.jsonc`.
 
-La dirección `patitas.iadvaristobulo.workers.dev` es gratis y viene con la cuenta. Si algún día se compra un dominio propio (por ejemplo `patitas.com.ar`), que quede a nombre del colegio y se conecta desde el panel de Cloudflare, en la configuración del Worker.
+La dirección `patitas.iadvaristobulo.workers.dev` es gratis y viene con la cuenta. Si algún día se compra un dominio propio (por ejemplo `patitas.com.ar`), que quede a nombre del colegio. Para conectarlo:
+
+1. Agregar el dominio a la cuenta de Cloudflare ("Add a domain", plan Free) y cambiar sus nameservers por los que da Cloudflare, en el sitio donde se compró (DonWeb, de donde salieron las opciones de la propuesta, o nic.ar para un `.com.ar`). Esperar a que figure como "Active".
+2. Agregarlo en `wrangler.jsonc`, al mismo nivel que `"workers_dev"`:
+
+   ```jsonc
+   "routes": [
+     { "pattern": "patitas.com.ar", "custom_domain": true },
+     { "pattern": "www.patitas.com.ar", "custom_domain": true }
+   ],
+   ```
+
+3. Publicar con `npm run deploy`. Cloudflare crea los registros DNS y el certificado https solo.
+
+También se puede conectar desde el panel (Workers & Pages → patitas → Settings → Domains & Routes), pero igual hay que anotarlo en `wrangler.jsonc`: al publicar, Wrangler deja las rutas como dice ese archivo, y una que solo esté en el panel se puede perder. Mantener `"workers_dev": true` para que la dirección de workers.dev siga andando.
 
 Las fotos van en KV y no en R2 (el servicio de Cloudflare pensado para archivos) porque R2 pide cargar una tarjeta aunque se use gratis.
 
