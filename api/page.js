@@ -23,8 +23,13 @@ export default {
     const settings = Object.fromEntries(settingRows.map((row) => [row.key, row.value]));
 
     // Until the owners save an alias in "Ajustes", the card asks people to write for it
+    // The copy button carries the alias in data-alias, main.js puts it on the clipboard
     const alias = settings.mercadopago
-      ? `Alias: <strong class="donate-alias">${escape(settings.mercadopago)}</strong>`
+      ? `<span class="donate-alias-row">Alias: <strong class="donate-alias">${escape(settings.mercadopago)}</strong>
+          <button type="button" class="copy-alias" data-alias="${escape(settings.mercadopago)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg>
+            <span>Copiar</span>
+          </button></span>`
       : 'Escribinos y te pasamos el alias.';
 
     // The age slider has to reach the oldest animal, or it would be filtered out by default

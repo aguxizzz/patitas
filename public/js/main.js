@@ -452,6 +452,42 @@ themeToggle.addEventListener('change', () => {
   writeStorage(STORAGE_THEME, themeToggle.checked ? 'dark' : 'light');
 });
 
+// ---------- Mercado Pago alias ----------
+
+// How long the button says "Copiado" before going back to "Copiar"
+const COPIED_DURATION = 1800;
+
+// Only rendered once the owners saved an alias in the panel
+const copyAlias = document.querySelector('.copy-alias');
+let copiedTimer;
+
+// Swaps the button's icon and label in place; the pop itself is the .is-copied animation in sections.css
+function setCopied(copied) {
+  copyAlias.classList.toggle('is-copied', copied);
+  copyAlias.querySelector('use').setAttribute('href', copied ? '#i-check' : '#i-copy');
+  copyAlias.querySelector('span').textContent = copied ? 'Copiado' : 'Copiar';
+}
+
+copyAlias?.addEventListener('click', async () => {
+  const alias = copyAlias.dataset.alias;
+  try {
+    await navigator.clipboard.writeText(alias);
+    // Off and on again so a second tap mid-animation replays it instead of doing nothing
+    setCopied(false);
+    void copyAlias.offsetWidth;
+    setCopied(true);
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => setCopied(false), COPIED_DURATION);
+  } catch {
+    // The clipboard API needs https and permission; if it fails, select the alias so a long-press copies it
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('.donate-alias'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    showToast('Mantené apretado el alias para copiarlo');
+  }
+});
+
 // ---------- Initial render ----------
 
 updateAge();

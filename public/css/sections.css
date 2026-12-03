@@ -1217,7 +1217,9 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 3rem 5rem;
-  align-items: start;
+  /* The donate card is much taller than the list; centering keeps the list from
+     sitting high next to it */
+  align-items: center;
 }
 
 .help-list {
@@ -1243,9 +1245,8 @@
   margin-bottom: 0.3rem;
 }
 
-/* No max-width: the 7fr column already keeps lines readable, and a cap here left a gap
-   between the text and the donate card that made the section look shifted left */
 .help-item p {
+  max-width: 34rem;
   margin: 0;
   color: var(--muted);
 }
@@ -1300,6 +1301,88 @@
 .donate-alias {
   color: var(--heading);
   user-select: all;
+}
+
+/* Mercado Pago's own light blue, so the logo reads as theirs in both themes */
+.donate-mp {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.donate-mp-logo {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  color: #00b1ea;
+}
+
+/* Alias and button on one line; the button drops below on narrow cards */
+.donate-alias-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.copy-alias {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.copy-alias:hover {
+  border-color: var(--accent-text);
+}
+
+.copy-alias:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.copy-alias .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+/* After copying: green pill with a check that pops in, then main.js puts "Copiar" back */
+.copy-alias.is-copied {
+  color: #fff;
+  background: #2e9e5b;
+  border-color: #2e9e5b;
+  animation: copied-pop 0.35s ease-out;
+}
+
+.copy-alias.is-copied .icon {
+  animation: copied-check 0.35s ease-out;
+}
+
+@keyframes copied-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes copied-check {
+  from { transform: scale(0) rotate(-45deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-alias.is-copied,
+  .copy-alias.is-copied .icon {
+    animation: none;
+  }
 }
 
 .donate-card .link-arrow {
