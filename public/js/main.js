@@ -1,5 +1,5 @@
 // Interactive extras for the home page (templates/index.html, cards rendered by api/page.js): search, type/age filters, the custom age slider and sort
-// dropdown, the choice groups in the forms, the saved theme and toast messages. Modals stay CSS-only (:target);
+// dropdown, the choice groups in the forms, the saved theme, toast messages and the desktop scrollbar. Modals stay CSS-only (:target);
 // this file only opens/closes them by changing the URL hash.
 
 const STORAGE_THEME = 'patitas-tema';
@@ -488,6 +488,111 @@ copyAlias?.addEventListener('click', async () => {
   }
 });
 
+// ---------- Page scrollbar (desktop only) ----------
+// The native scrollbar is hidden in base.css. With a mouse on a wide screen this draws a thin
+// one instead (.page-scrollbar in components.css). It's aria-hidden: keyboard and wheel scrolling still work.
+
+const desktopPointer = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+// Below this the thumb gets hard to grab on very long pages
+const THUMB_MIN = 40;
+// How long the thumb stays after the last scroll before fading out
+const SCROLLBAR_IDLE = 1200;
+
+const scrollbar = document.createElement('div');
+scrollbar.className = 'page-scrollbar';
+scrollbar.setAttribute('aria-hidden', 'true');
+const thumb = document.createElement('div');
+thumb.className = 'page-scrollbar-thumb';
+scrollbar.append(thumb);
+
+let thumbHeight = 0;
+let dragOffset = null;
+let idleTimer;
+let scrollbarFrame;
+
+// How far the page can scroll; 0 or less means it all fits in the window
+function scrollRange() {
+  return document.documentElement.scrollHeight - innerHeight;
+}
+
+/** Sizes the thumb to the visible share of the page and places it at the current scroll. */
+function updateScrollbar() {
+  scrollbarFrame = null;
+  const range = scrollRange();
+  scrollbar.hidden = range <= 0;
+  if (range <= 0) return;
+  thumbHeight = Math.max(THUMB_MIN, (innerHeight / document.documentElement.scrollHeight) * innerHeight);
+  const top = (scrollY / range) * (innerHeight - thumbHeight);
+  thumb.style.height = `${thumbHeight}px`;
+  thumb.style.transform = `translateY(${top}px)`;
+}
+
+// Scroll fires many times per frame on some mice; one repaint per frame is enough
+function queueScrollbar() {
+  if (!scrollbarFrame) scrollbarFrame = requestAnimationFrame(updateScrollbar);
+}
+
+// Thumb position (px from the top of the window) to page scroll
+function scrollToThumb(top, behavior) {
+  const ratio = top / (innerHeight - thumbHeight);
+  scrollTo({ top: Math.min(Math.max(ratio, 0), 1) * scrollRange(), behavior });
+}
+
+function showScrollbar() {
+  scrollbar.classList.add('is-visible');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => scrollbar.classList.remove('is-visible'), SCROLLBAR_IDLE);
+}
+
+thumb.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  // Where inside the thumb it was grabbed, so it doesn't jump to put its top under the pointer
+  dragOffset = event.clientY - thumb.getBoundingClientRect().top;
+  thumb.setPointerCapture(event.pointerId);
+  scrollbar.classList.add('is-dragging');
+});
+
+thumb.addEventListener('pointermove', (event) => {
+  if (dragOffset === null) return;
+  // 'instant' because html has scroll-behavior: smooth, which would make the page lag behind the pointer
+  scrollToThumb(event.clientY - dragOffset, 'instant');
+});
+
+function endDrag() {
+  dragOffset = null;
+  scrollbar.classList.remove('is-dragging');
+  showScrollbar();
+}
+thumb.addEventListener('pointerup', endDrag);
+thumb.addEventListener('pointercancel', endDrag);
+
+// A click on the empty track jumps there, centering the thumb on the click
+scrollbar.addEventListener('pointerdown', (event) => {
+  if (event.target !== scrollbar || event.button !== 0) return;
+  scrollToThumb(event.clientY - thumbHeight / 2, prefersReducedMotion.matches ? 'instant' : 'smooth');
+});
+
+addEventListener('scroll', () => {
+  queueScrollbar();
+  showScrollbar();
+}, { passive: true });
+addEventListener('resize', queueScrollbar);
+// Filtering the grid or opening the FAQ changes the page height without a scroll or resize
+new ResizeObserver(queueScrollbar).observe(document.body);
+
+/** Adds or removes the strip when the window crosses the desktop breakpoint or the mouse changes. */
+function toggleScrollbar() {
+  if (desktopPointer.matches) {
+    document.body.append(scrollbar);
+    updateScrollbar();
+  } else {
+    scrollbar.remove();
+  }
+}
+desktopPointer.addEventListener('change', toggleScrollbar);
+
 // ---------- Initial render ----------
 
 updateAge();
+toggleScrollbar();

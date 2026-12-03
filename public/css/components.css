@@ -417,3 +417,57 @@
     transform: translate(-50%, 12px);
   }
 }
+
+/* ---------- Page scrollbar ----------
+   The native one is hidden in base.css; on desktop main.js adds this one instead (.page-scrollbar).
+   It's a fixed strip on the right edge whose thumb fades in while scrolling or hovering. */
+
+.page-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  /* Under modals (50) and the toast (60), over the sticky navbar (20) */
+  z-index: 40;
+  width: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.page-scrollbar.is-visible,
+.page-scrollbar:hover,
+.page-scrollbar.is-dragging {
+  opacity: 1;
+}
+
+/* Nothing to scroll (short page or huge window): no strip at all, so it can't catch clicks */
+.page-scrollbar[hidden] {
+  display: none;
+}
+
+.page-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  cursor: grab;
+  transition: width 0.15s ease, background-color 0.15s ease;
+}
+
+/* Wider and orange when it's under the pointer, so it's easier to grab */
+.page-scrollbar:hover .page-scrollbar-thumb,
+.page-scrollbar.is-dragging .page-scrollbar-thumb {
+  width: 8px;
+  background: var(--accent);
+}
+
+.page-scrollbar.is-dragging .page-scrollbar-thumb {
+  cursor: grabbing;
+}
+
+/* While dragging, text under the pointer shouldn't get selected */
+html:has(.page-scrollbar.is-dragging) {
+  user-select: none;
+}
